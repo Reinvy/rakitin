@@ -26,14 +26,17 @@ function newRoot() {
  * Mirrors the real generated services: every operation takes an express-style
  * `req` (`req.query` / `req.params.id` / `req.body`).
  */
-function writeModuleService(root, kebab, { architecture = "modular", value = { ok: true } } = {}) {
-  const dir =
-    architecture === "modular"
-      ? path.join(root, "app", "modules", kebab, "services")
-      : path.join(root, "app", "modules", kebab);
-  fs.mkdirSync(dir, { recursive: true });
+function writeModuleService(
+  root,
+  kebab,
+  { architecture = "modular", value = { ok: true }, methods = ["getAll", "getById", "create", "update", "remove"] } = {}
+) {
+  const moduleDir = path.join(root, "app", "modules", kebab);
+  const serviceDir =
+    architecture === "modular" ? path.join(moduleDir, "services") : moduleDir;
+  fs.mkdirSync(serviceDir, { recursive: true });
   fs.writeFileSync(
-    path.join(dir, `${kebab}.service.js`),
+    path.join(serviceDir, `${kebab}.service.js`),
     `const payload = ${JSON.stringify(value)};\n` +
       "module.exports = {\n" +
       "  getAll: (req) => ({ payload, query: req.query }),\n" +
@@ -42,6 +45,44 @@ function writeModuleService(root, kebab, { architecture = "modular", value = { o
       "  update: (req) => ({ id: req.params.id, updated: req.body }),\n" +
       "  remove: (req) => ({ id: req.params.id, removed: true }),\n" +
       "};\n"
+  );
+
+  const controllerPath =
+    architecture === "modular"
+      ? path.join(moduleDir, "controllers", `${kebab}.controller.js`)
+      : path.join(moduleDir, `${kebab}.controller.js`);
+  fs.mkdirSync(path.dirname(controllerPath), { recursive: true });
+  fs.writeFileSync(
+    controllerPath,
+    `${methods.map((method) => `exports.${method} = async () => null;`).join("\n")}\n`
+  );
+
+  const routerPath =
+    architecture === "modular"
+      ? path.join(moduleDir, "routes", `${kebab}.router.js`)
+      : path.join(moduleDir, `${kebab}.router.js`);
+  fs.mkdirSync(path.dirname(routerPath), { recursive: true });
+  const routeMap = {
+    getAll: ["get", "/"],
+    getById: ["get", "/:id"],
+    create: ["post", "/"],
+    update: ["put", "/:id"],
+    remove: ["delete", "/:id"],
+  };
+  const routeLines = methods
+    .filter((method) => routeMap[method])
+    .map(
+      (method) =>
+        `router.${routeMap[method][0]}("${routeMap[method][1]}", controller.${method});`
+    );
+  fs.writeFileSync(
+    routerPath,
+    `const express = require("express");
+const router = express.Router();
+const controller = require("${architecture === "modular" ? "../controllers/" : "./"}${kebab}.controller");
+${routeLines.join("\n")}
+module.exports = router;
+`
   );
 }
 

@@ -458,7 +458,7 @@ No dependency is installed.
 
 ```bash
 rakitin add endpoint user --resource items --fields title:string,price:number
-rakitin add endpoint article --resource comments --fields body:text --no-filtering
+rakitin add endpoint article --resource comments --fields body:string --no-filtering
 ```
 
 ### 3.9 `add validation <name|common>`

@@ -108,7 +108,7 @@ type User {
 }
 
 extend type Query {
-  userList(page: Int, limit: Int): UserList!
+  userList(page: Int, limit: Int): UserListResult!
   user(id: ID!): User
 }
 
@@ -118,7 +118,7 @@ extend type Mutation {
   deleteUser(id: ID!): User
 }
 
-type UserList {
+type UserListResult {
   items: [User!]!
   total: Int!
 }

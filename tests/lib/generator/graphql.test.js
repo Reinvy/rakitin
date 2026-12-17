@@ -170,7 +170,7 @@ describe("generateGraphQL (module wiring)", () => {
     const schema = read("app/graphql/schema.graphql");
     expect(schema).toContain("# rakitin:module:product");
     expect(schema).toContain("type Product {\n  id: ID!\n  name: String\n}");
-    expect(schema).toContain("productList(page: Int, limit: Int): ProductList!");
+    expect(schema).toContain("productList(page: Int, limit: Int): ProductListResult!");
     expect(schema).toContain("product(id: ID!): Product");
     expect(schema).toContain("createProduct(name: String): Product");
     expect(schema).toContain("updateProduct(id: ID!, name: String): Product");
