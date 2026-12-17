@@ -143,8 +143,9 @@ accepts them.
 `buildContext()` resolves, in order:
 
 1. `preset` = `--preset` → `.rakitinrc.json#preset` → auto-detect.
-   Auto-detect: an installed ORM, or `--orm`, or a configured ORM ⇒
-   `intermediate`; otherwise `basic`.
+   Auto-detect: an explicit/configured `--orm none` ⇒ `basic` (even when
+   ORM packages are installed); otherwise an installed ORM, or a non-none
+   `--orm`/configured ORM ⇒ `intermediate`, else `basic`.
 2. `orm` = `--orm` → configured `orm` → `none` when the preset is `basic`,
    else `prisma`.
 3. `arch` = `--arch` → configured `arch` → `modular`.
@@ -152,8 +153,18 @@ accepts them.
 5. `generateTestFiles` = rc value → `preset === "advanced"`.
 6. `pm` = `--pm` → configured `packageManager` → lockfile detection.
 
-An unknown preset throws
-`Preset tidak dikenal: "<p>". Pilih salah satu: basic, intermediate, advanced.`
+Values are normalized case-insensitively and validated by `buildContext()`
+so yargs never exits outside the JSON envelope. Unknown values throw:
+`Preset tidak dikenal: "<p>". Pilih salah satu: basic, intermediate, advanced.`,
+`Arsitektur tidak dikenal: "<a>". Pilihan: simple, modular.`,
+`ORM tidak dikenal: "<o>". Pilihan: none, prisma, sequelize, mongoose, typeorm.`,
+`Package manager tidak dikenal: "<m>". Pilihan: npm, pnpm, yarn, bun.`
+
+Config precedence is `package.json#rakitin` → active config file → `RAKITIN_*`
+env (env wins). The active config file is the first existing of
+`.rakitinrc.json`, `.rakitinrc`, `rakitin.config.json`,
+`rakitin.config.js`; writes target that file and never shadow a `.js`
+config (`Config aktif "<name>" bukan JSON; edit file tersebut secara manual.`).
 
 ### 2.2 `--overwrite` semantics
 
@@ -287,9 +298,10 @@ generateValidationLayer, generateTestFiles, plugins`); an unknown key throws
 Values are coerced to the schema type: `version` must be `3`; enum keys are
 validated against their domain; booleans accept `true|1|yes|y` /
 `false|0|no|n`; `plugins` accepts a JSON array (`'["a","./b.js"]'`) or a
-comma list. `set` writes through `updateJsonFile` (backup + plan-aware) and
-reports the file in `created[]`, or in `skipped[]` when the value was
-already set. `list`/`get` never write.
+comma list. `set` mutates the active config file through `updateJsonFile` (backup +
+plan-aware, seeding `$schema`/`version: 3` when absent) and reports the
+file in `created[]`, or in `skipped[]` when the value was already set.
+`list`/`get` never write; a `.js` config is refused for mutation.
 
 `config list` also reports the detected project (`data.project`), and in
 human mode renders a table; under `--json` it emits only the envelope.

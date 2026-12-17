@@ -96,7 +96,7 @@ lib/
 │                            per-module architecture, router markers, middlewares.
 ├── deps/manifest.js         KIND_DEPENDENCIES + resolvePackagesForKinds +
 │                            ensureDependencies (one-shot) + ormToKind.
-├── config/index.js          Config loader (env → package.json#rakitin → rc file),
+├── config/index.js          Config loader (package.json#rakitin → rc file → env),
 │                            DEFAULT_CONFIG/CONFIG_KEYS/PRESETS.
 ├── template/engine.js       EJS wrapper: TemplateEngine, renderTemplate,
 │                            defaultEngine (source/mtime-keyed cache).

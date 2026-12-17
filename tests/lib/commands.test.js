@@ -140,11 +140,11 @@ describe("add module", () => {
   });
 
   test("rejects an unknown architecture and an unknown ORM", async () => {
-    await expect(addCommand("module", "a", ctx({ arch: "hexagonal" }))).rejects.toThrow(
-      /Arsitektur tidak dikenal: "hexagonal"/
+    expect(() => ctx({ arch: "hexagonal" })).toThrow(
+      /Arsitektur tidak dikenal: "hexagonal"\. Pilihan: simple, modular\./
     );
-    await expect(addCommand("module", "b", ctx({ orm: "mongodb" }))).rejects.toThrow(
-      /ORM tidak dikenal: "mongodb"/
+    expect(() => ctx({ orm: "mongodb" })).toThrow(
+      /ORM tidak dikenal: "mongodb"\. Pilihan: none, prisma, sequelize, mongoose, typeorm\./
     );
   });
 

@@ -280,7 +280,11 @@ describe("pluginCommand", () => {
     expect(first.ok).toBe(true);
     expect(first.created).toEqual([".rakitinrc.json"]);
     expect(first.skipped).toEqual([]);
-    expect(fs.readJsonSync(path.join(root, ".rakitinrc.json"))).toEqual({ plugins: [FIXTURE] });
+    expect(fs.readJsonSync(path.join(root, ".rakitinrc.json"))).toEqual({
+      $schema: "https://raw.githubusercontent.com/Reinvy/rakitin/main/rakitin.schema.json",
+      version: 3,
+      plugins: [FIXTURE],
+    });
 
     const second = await pluginCommand("add", FIXTURE, contextFor(root));
     expect(second.created).toEqual([]);

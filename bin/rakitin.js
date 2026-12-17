@@ -31,6 +31,7 @@ const {
   printResult,
   printFailure,
   enableJsonMode,
+  isJsonMode,
   runWithPlugins,
 } = require("../lib/commands/shared");
 const safety = require("../lib/safety");
@@ -67,7 +68,7 @@ const ADD_THINGS = [
  * @param {(context: object) => Promise<object>} fn
  */
 async function run(argv, fn) {
-  const json = Boolean(argv.json);
+  const json = Boolean(argv.json || isJsonMode());
   if (json) enableJsonMode();
 
   let context;
@@ -86,6 +87,16 @@ async function run(argv, fn) {
         process.stdout.write(`${pkg.version}\n`);
       }
       return;
+    }
+
+    const commandName = String(
+      (Array.isArray(argv._) && argv._[0]) || ""
+    ).toLowerCase();
+    if (
+      context.configError &&
+      !["doctor", "plugin", "config"].includes(commandName)
+    ) {
+      throw context.configError;
     }
 
     const result = await runWithPlugins(context, { command: argv._?.[0] || null }, () =>
@@ -128,10 +139,22 @@ const cli = loadYargs(process.argv.slice(2))
     type: "boolean",
     describe: "Auto-integrasi router modul baru (pakai --no-auto-integrate untuk mematikan)",
   })
-  .option("preset", { type: "string", choices: PRESET_CHOICES })
-  .option("arch", { type: "string", choices: ["simple", "modular"] })
-  .option("orm", { type: "string", choices: ORM_CHOICES })
-  .option("pm", { type: "string", choices: PM_CHOICES })
+  .option("preset", {
+    type: "string",
+    describe: `Tier preset: ${PRESET_CHOICES.join("|")}`,
+  })
+  .option("arch", {
+    type: "string",
+    describe: "Arsitektur modul: simple|modular",
+  })
+  .option("orm", {
+    type: "string",
+    describe: `ORM: ${ORM_CHOICES.join("|")}`,
+  })
+  .option("pm", {
+    type: "string",
+    describe: `Package manager: ${PM_CHOICES.join("|")}`,
+  })
   .option("middleware", { type: "string", describe: "CSV middleware global untuk integrate" })
   .option("cli-version", { type: "boolean", describe: "Cetak versi rakitin lalu keluar" })
   .epilogue(
@@ -180,7 +203,7 @@ const cli = loadYargs(process.argv.slice(2))
 
   /* add <thing> [name] ----------------------------------------------- */
   .command(
-    "add <thing> [kind] [name]",
+    "add [thing] [kind] [name]",
     `Generate komponen (${ADD_THINGS.join("|")})`,
     (y) =>
       y
@@ -231,7 +254,7 @@ const cli = loadYargs(process.argv.slice(2))
 
   /* recipe <name> ----------------------------------------------------- */
   .command(
-    "recipe <name>",
+    "recipe [name]",
     "Composite advanced-tier: auth|swagger|test|docker",
     {},
     (argv) => run(argv, (context) => recipeCommand(argv.name, context))
@@ -247,7 +270,7 @@ const cli = loadYargs(process.argv.slice(2))
 
   /* plugin <action> [spec] -------------------------------------------- */
   .command(
-    "plugin <action> [spec]",
+    "plugin [action] [spec]",
     "Kelola plugin rakitin (list|add|remove|info)",
     (y) => y.positional("action", { describe: "list|add|remove|info" }),
     (argv) => run(argv, (context) => pluginCommand(argv.action, argv.spec, context))
@@ -265,7 +288,11 @@ const cli = loadYargs(process.argv.slice(2))
   )
 
   .demandCommand(0)
-  .strict(false)
+  .strict()
+  .exitProcess(false)
+  .fail((message, error) => {
+    throw error || new Error(message);
+  })
   .wrap(Math.min(110, process.stdout.columns || 100));
 
 /** Command names owned by the core CLI (plugins may not shadow them). */
@@ -348,5 +375,19 @@ function safePluginCommands(host, root) {
   }
 }
 
-registerPluginCommands(cli);
-cli.parse();
+/** Is JSON output requested by raw argv or the strict env rule? */
+function isJsonRequested(rawArgs) {
+  if (isJsonMode()) return true;
+  return rawArgs.some(
+    (arg) => arg === "--json" || arg === "--json=true" || arg === "--json=1"
+  );
+}
+
+const rawArgs = process.argv.slice(2);
+try {
+  registerPluginCommands(cli);
+  cli.parse();
+} catch (error) {
+  printFailure(error, isJsonRequested(rawArgs));
+  process.exitCode = 1;
+}

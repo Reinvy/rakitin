@@ -256,10 +256,10 @@ console.log(typeof naming.toIdentifier); // "function"
   validation; `advanced` ⇒ intermediate + test files. Auto-preset when
   `--preset` is omitted: any installed/`--orm`/configured ORM ⇒
   `intermediate`, else `basic`.
-- Config loading: `RAKITIN_*` env → `package.json#rakitin` → the first
+- Config loading (lowest priority first): `package.json#rakitin` → the first
   existing of `.rakitinrc.json`, `.rakitinrc`, `rakitin.config.json`,
-  `rakitin.config.js`. JSON with comments is rejected explicitly instead of
-  being misparsed.
+  `rakitin.config.js` → `RAKITIN_*` env (env wins). JSON with comments is
+  rejected explicitly instead of being misparsed.
 
 ---
 
