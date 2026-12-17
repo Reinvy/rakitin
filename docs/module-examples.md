@@ -353,11 +353,12 @@ renders `tests/modules/<kebab>.test.js` from
 
 - structural assertions (module dir, controller, router) that only need
   `fs`/`path` and work for both layouts;
-- an HTTP smoke block against `/api/<kebab>` that is skipped when
-  `SKIP_HTTP_TESTS=1` (so CI can run without `express`/`supertest`).
+- an HTTP smoke block against `/api/<kebab>` that is opt-in: set
+  `RUN_HTTP_TESTS=1` to run it (and `SKIP_HTTP_TESTS=1` still overrides it)
+  when `express`/`supertest` exist.
 
 ```bash
-SKIP_HTTP_TESTS=1 npx jest tests/modules/payment.test.js
+RUN_HTTP_TESTS=1 npx jest tests/modules/payment.test.js
 ```
 
 ---

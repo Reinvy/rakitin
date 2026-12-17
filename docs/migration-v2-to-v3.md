@@ -282,7 +282,7 @@ console.log(typeof naming.toIdentifier); // "function"
 | Plugin system | `rakitin plugin list\|add\|remove\|info`, `rakitin add <plugin-generator-id>` | API v1 plugins in `.rakitinrc.json#plugins`; generators, commands, `preGenerate/postGenerate/preInstall/postInstall/onError` hooks, `dependencies` kinds. See [plugin-authoring.md](./plugin-authoring.md) |
 | GraphQL | `rakitin add graphql [--module <m>]` | `graphql` + `graphql-http`, `app/graphql/**`, `mountGraphQL(app)`. See [graphql.md](./graphql.md) |
 | WebSocket | `rakitin add websocket [--module <m>] [--path </ws>]` | `ws`, `app/ws/**`, `{event,data}` envelope, `<event>:ack`, 30 s heartbeat. See [websocket.md](./websocket.md) |
-| Test files | `rakitin add test <module\|--all>`, `add module --with-tests`, `recipe test` | one shared template → `tests/modules/<kebab>.test.js`, honoring `SKIP_HTTP_TESTS=1`; `generateTestFiles` is finally consumed |
+| Test files | `rakitin add test <module\|--all>`, `add module --with-tests`, `recipe test` | one shared template → `tests/modules/<kebab>.test.js`, opt-in HTTP smoke via `RUN_HTTP_TESTS=1` (`SKIP_HTTP_TESTS=1` wins); `generateTestFiles` is finally consumed |
 | Module templates | `add module --template crud\|readonly\|graphql\|realtime` | verb surface + optional GraphQL/WebSocket wiring, rendered from the same templates via a `verbs` local |
 
 ---

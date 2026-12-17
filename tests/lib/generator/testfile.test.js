@@ -29,10 +29,9 @@ describe("renderModuleTest", () => {
     expect(src).toContain('path.join(__dirname, "..", "..", "app", "modules", "invoice-item")');
     expect(src).toContain("fs.existsSync(MODULE_DIR)");
     expect(src).toContain('"/api/invoice-item"');
-    // HTTP smoke is honored by SKIP_HTTP_TESTS=1
-    expect(src).toContain(
-      'const describeHttp = process.env.SKIP_HTTP_TESTS === "1" ? describe.skip : describe;'
-    );
+    // HTTP smoke is opt-in via RUN_HTTP_TESTS=1 (SKIP_HTTP_TESTS wins)
+    expect(src).toContain('process.env.RUN_HTTP_TESTS === "1"');
+    expect(src).toContain('process.env.SKIP_HTTP_TESTS !== "1"');
     // express/supertest only required inside the HTTP block
     const httpIndex = src.indexOf("describeHttp(");
     expect(src.indexOf('require("supertest")')).toBeGreaterThan(httpIndex);

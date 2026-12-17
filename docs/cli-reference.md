@@ -536,7 +536,8 @@ Renders `tests/modules/<kebab>.test.js` from the shared template
 uses. `<module>` must already exist under `app/modules/`; `--all` covers
 every detected module. Each file contains structural assertions
 (module dir, controller, router) that only need `fs`/`path`, plus an HTTP
-smoke block gated by `SKIP_HTTP_TESTS=1`. Installs `jest@^29` + `supertest`
+smoke block opt-in via `RUN_HTTP_TESTS=1` (`SKIP_HTTP_TESTS=1` still wins) and
+`add test`/`add module --with-tests` write the Jest infra too. Installs `jest@^29` + `supertest`
 as **devDependencies** (kind `test:dev`). This command writes only the
 per-module test files; `recipe test` additionally writes
 `jest.config.js` + `tests/setup.js` and injects the `test` script.
@@ -544,7 +545,7 @@ per-module test files; `recipe test` additionally writes
 ```bash
 rakitin add test user
 rakitin add test --all
-SKIP_HTTP_TESTS=1 npx jest tests/modules/user.test.js
+RUN_HTTP_TESTS=1 npx jest tests/modules/user.test.js
 ```
 
 ### 3.12 `add graphql`
@@ -630,18 +631,22 @@ Writes `app/shared/config/swagger.config.js` (swagger-jsdoc spec +
 #### `recipe test`
 
 Writes `jest.config.js` + `tests/setup.js` (via the test-file generator),
-`tests/modules/<kebab>.test.js` for every detected module, and injects the
-`test`/`test:watch` scripts into `package.json` when unset (through
-`updateJsonFile`, `.bak`-backed). Installs `jest@^29` + `supertest` as
-devDependencies.
+`tests/modules/<kebab>.test.js` for every detected module, and injects
+`test: "jest"` when missing or still the npm placeholder matching
+`/no test specified/i`, plus `test:watch` when unset (through
+`updateJsonFile`, `.bak`-backed; `package.json` is reported in `created[]`
+or `skipped[]`). Installs `jest@^29` + `supertest` as devDependencies.
 
 #### `recipe docker`
 
 Resolves the application entrypoint from
 `app/server.js → bin/www → index.js → app.js` (first existing) and writes a
-multi-stage `Dockerfile` (`FROM node:22-alpine`, `CMD ["node", "<entrypoint>"]`)
-plus `.dockerignore`. No dependencies, no daemon contact. **Without a
-detectable entrypoint the recipe exits 1**:
+PM-aware multi-stage `Dockerfile` (`FROM node:22-alpine`,
+`CMD ["node", "<entrypoint>"]`, copying `package.json` plus existing
+lockfiles and using the resolved `npm`/`pnpm`/`yarn`/`bun` install command)
+plus `.dockerignore`. `data.packageManager` reports the resolved manager
+(explicit `--pm` → lockfile detection → `npm`). No dependencies, no daemon
+contact. **Without a detectable entrypoint the recipe exits 1**:
 `Tidak menemukan entrypoint aplikasi (app/server.js, bin/www, index.js,
 app.js).`
 

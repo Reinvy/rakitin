@@ -143,6 +143,53 @@ describe("docker recipe", () => {
     expect(second.created).toEqual([]);
   });
 
+  test.each([
+    [
+      "npm",
+      ["package-lock.json"],
+      "COPY package.json package-lock.json ./",
+      "RUN npm ci --omit=dev || npm install --omit=dev",
+    ],
+    [
+      "pnpm",
+      ["pnpm-lock.yaml"],
+      "COPY package.json pnpm-lock.yaml ./",
+      "RUN corepack enable && (pnpm install --prod --frozen-lockfile || pnpm install --prod)",
+    ],
+    [
+      "yarn",
+      ["yarn.lock"],
+      "COPY package.json yarn.lock ./",
+      "RUN corepack enable && (yarn install --production --frozen-lockfile || yarn install --production)",
+    ],
+    [
+      "bun",
+      ["bun.lock"],
+      "COPY package.json bun.lock ./",
+      "RUN npm install -g bun && (bun install --production --frozen-lockfile || bun install --production)",
+    ],
+  ])("docker is PM-aware for %s", async (pm, lockfiles, copyLine, installLine) => {
+    fs.outputFileSync(path.join(global.tempDir, "app/server.js"), "// entry\n");
+    for (const lockfile of lockfiles) {
+      fs.outputFileSync(path.join(global.tempDir, lockfile), "");
+    }
+
+    const result = await recipeCommand("docker", ctx({ pm }));
+
+    expect(result.data.packageManager).toBe(pm);
+    const dockerfile = fs.readFileSync(path.join(global.tempDir, "Dockerfile"), "utf8");
+    expect(dockerfile).toContain(copyLine);
+    expect(dockerfile).toContain(installLine);
+  });
+
+  test("npm without a lockfile uses npm install only", async () => {
+    fs.outputFileSync(path.join(global.tempDir, "app/server.js"), "// entry\n");
+    await recipeCommand("docker", ctx({ pm: "npm" }));
+    const dockerfile = fs.readFileSync(path.join(global.tempDir, "Dockerfile"), "utf8");
+    expect(dockerfile).toContain("RUN npm install --omit=dev");
+    expect(dockerfile).not.toContain("npm ci");
+  });
+
   test("throws when no application entrypoint exists", async () => {
     const emptyRoot = path.join(global.tempDir, "empty-root");
     fs.ensureDirSync(emptyRoot);
