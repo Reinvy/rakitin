@@ -92,8 +92,11 @@ describe("ORM generators", () => {
         expect.arrayContaining([
           "app/modules/invoice/models/invoice.model.js",
           "app/shared/config/database.js",
+          ".env.example",
         ])
       );
+      expect(read(".env.example")).toContain("# SEQUELIZE");
+      expect(read(".env.example")).toContain("DB_NAME=rakitin_db");
       expect(read("app/modules/invoice/models/invoice.model.js")).toContain(
         "module.exports = Invoice;"
       );
@@ -121,6 +124,7 @@ describe("ORM generators", () => {
         expect.arrayContaining([
           "app/modules/invoice/models/invoice.model.js",
           "app/shared/config/database.js",
+          ".env.example",
         ])
       );
     });
