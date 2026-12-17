@@ -231,6 +231,35 @@ describe("buildRoutesContent (marker injection)", () => {
     expect(content.match(/rakitin:routes:start/g)).toHaveLength(1);
     expect(content.match(/rakitin:routes:end/g)).toHaveLength(1);
   });
+
+  test("marker-less files preserve every existing byte except separator newlines", () => {
+    const legacy = "const express = require('express');\nconst router = express.Router();\n\nmodule.exports = router;";
+    const { content, action } = safety.buildRoutesContent(legacy, ROUTE_LINES);
+    expect(action).toBe("inject");
+    const exportIdx = content.lastIndexOf("module.exports = router;");
+    const originalExportIdx = legacy.lastIndexOf("module.exports = router;");
+    expect(content.slice(exportIdx)).toBe(legacy.slice(originalExportIdx));
+    expect(content.slice(0, legacy.indexOf("module.exports"))).toBe(
+      legacy.slice(0, legacy.indexOf("module.exports"))
+    );
+  });
+
+  test.each([
+    ["only start token", "const x = 1;\n/* rakitin:routes:start */\n"],
+    ["only end token", "const x = 1;\n/* rakitin:routes:end */\n"],
+    [
+      "duplicate start",
+      "/* rakitin:routes:start */\n/* rakitin:routes:start */\n/* rakitin:routes:end */\n",
+    ],
+    [
+      "reversed tokens",
+      "/* rakitin:routes:end */\n/* rakitin:routes:start */\n",
+    ],
+  ])("rejects malformed marker region (%s)", (_label, existing) => {
+    expect(() => safety.buildRoutesContent(existing, ROUTE_LINES)).toThrow(
+      /Marker rakitin tidak valid: token "\/\* rakitin:routes:start \*\/" dan "\/\* rakitin:routes:end \*\/" harus muncul tepat satu kali dan berurutan\./
+    );
+  });
 });
 
 describe("Dependency Manifest", () => {

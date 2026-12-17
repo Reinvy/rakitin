@@ -228,10 +228,10 @@ describe("add module", () => {
         abs(".env.example"),
       ])
     );
-    // The module's router file is only planned, so wiring legitimately has
-    // nothing on disk to mount yet; the next step says so.
-    expect(plan.map((entry) => entry.path)).not.toContain(abs("app/routes/index.js"));
-    expect(result.nextSteps.join(" ")).toMatch(/rakitin integrate/);
+    // The planned module is wired into the router plan in the same dry-run.
+    expect(plan.map((entry) => entry.path)).toContain(abs("app/routes/index.js"));
+    expect(result.created).toContain("app/routes/index.js");
+    expect(result.nextSteps.join(" ")).toMatch(/terhubung di app\/routes\/index\.js/);
     // Dry-run output is reported as planned work, not as created files.
     expect(result.ok).toBe(true);
   });

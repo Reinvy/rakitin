@@ -261,7 +261,7 @@ describe("rakitin V3 E2E (real CLI in temp projects)", () => {
     expect(env).toContain("# JWT CONFIG");
   });
 
-  test("integrate wires both modules, is idempotent, and preserves .bak", () => {
+  test("integrate wires both modules, is idempotent, and only backs up on change", () => {
     const dir = makeProject();
     runJson(dir, ["init", "--orm", "none", "--yes"]);
     runJson(dir, [
@@ -299,16 +299,22 @@ describe("rakitin V3 E2E (real CLI in temp projects)", () => {
 
     const second = runJson(dir, ["integrate"]);
     expect(second.envelope.ok).toBe(true);
+    expect(second.envelope.created).toEqual([]);
+    expect(second.envelope.skipped).toContain("app/routes/index.js");
+    expect(second.envelope.data.action).toBe("unchanged");
     const afterSecond = fs.readFileSync(routerPath, "utf8");
     expect(outsideMarker(afterSecond)).toBe(outsideMarker(afterFirst));
+    expect(afterSecond).toBe(afterFirst);
 
     const bakPath = `${routerPath}.bak`;
     expect(fs.existsSync(bakPath)).toBe(true);
     const bakAfterSecond = fs.readFileSync(bakPath, "utf8");
 
-    runJson(dir, ["integrate"]);
+    const third = runJson(dir, ["integrate"]);
+    expect(third.envelope.ok).toBe(true);
+    expect(third.envelope.data.action).toBe("unchanged");
     expect(fs.readFileSync(bakPath, "utf8")).toBe(bakAfterSecond);
-    expect(fs.existsSync(`${routerPath}.bak.1`)).toBe(true);
+    expect(fs.existsSync(`${routerPath}.bak.1`)).toBe(false);
   });
 
   test("every emitted .js passes node --check", () => {

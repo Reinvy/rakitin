@@ -161,7 +161,7 @@ describe("wiring engine", () => {
       expect(lines).toContain(
         "const authMiddleware = require('../shared/middlewares/auth.middleware.js');"
       );
-      expect(lines).toContain("router.use('/blog', blogRouter, authMiddleware);");
+      expect(lines).toContain("router.use('/blog', authMiddleware, blogRouter);");
     });
 
     test("returns an empty body when there is nothing to wire", () => {
@@ -257,13 +257,46 @@ module.exports = router;
     ).toBe(after);
   });
 
-  test("reports a module with a missing router file in skipped[] and stays ok (F-14)", () => {
+  test("reports a module with a missing router file in skippedModules and keeps skipped path-only (F-14)", () => {
     write("app/modules/broken/index.js", "// module dir without a router\n");
 
     return integrateCommand({ root: root() }).then((result) => {
       expect(result.ok).toBe(false); // nothing wireable -> explicit no-op envelope
       expect(result.message).toMatch(/Tidak ada modul valid/);
+      expect(result.skipped).toEqual([]);
       expect(result.data.skippedModules).toHaveLength(1);
     });
+  });
+
+  test("clears stale marker content when every module disappeared", async () => {
+    await modularArch("order", "None");
+    const first = await integrateCommand({ root: root() });
+    expect(first.ok).toBe(true);
+    const wired = read("app/routes/index.js");
+    expect(wired).toContain("orderRouter");
+
+    fs.rmSync(abs("app/modules/order"), { recursive: true, force: true });
+    const cleared = await integrateCommand({ root: root() });
+    expect(cleared.ok).toBe(true);
+    expect(cleared.data.action).toBe("cleared");
+    expect(cleared.message).toMatch(/wiring modul dibersihkan/);
+    const after = read("app/routes/index.js");
+    expect(after).not.toContain("orderRouter");
+    expect(after).toContain("/* rakitin:routes:start */");
+  });
+
+  test("includes middleware before the module router in integrate output", async () => {
+    await modularArch("order", "None");
+    await createMiddleware("auth", undefined, { root: root() });
+
+    await integrateCommand({ root: root(), middleware: "auth" });
+
+    const router = read("app/routes/index.js");
+    expect(router).toContain(
+      "const authMiddleware = require('../shared/middlewares/auth.middleware.js');"
+    );
+    expect(router).toContain(
+      "router.use('/order', authMiddleware, orderRouter);"
+    );
   });
 });
