@@ -274,6 +274,34 @@ describe("generateGraphQL (module wiring)", () => {
 });
 
 describe("generateGraphQL (dry-run)", () => {
+  test("allowMissingModule plans CRUD SDL for a module created in the same dry-run", async () => {
+    safety.beginPlan();
+    try {
+      const result = await generateGraphQL({
+        module: "ghost",
+        root: process.cwd(),
+        allowMissingModule: true,
+        architecture: "modular",
+      });
+
+      expect(result.created).toEqual(
+        expect.arrayContaining([
+          "app/graphql/schema.graphql",
+          "app/graphql/resolvers.js",
+        ])
+      );
+      expect(fs.existsSync(abs("app/graphql/schema.graphql"))).toBe(false);
+      expect(safety.getPlan().map((entry) => entry.path)).toEqual(
+        expect.arrayContaining([
+          abs("app/graphql/schema.graphql"),
+          abs("app/graphql/resolvers.js"),
+        ])
+      );
+    } finally {
+      safety.resetPlan();
+    }
+  });
+
   test("plans writes without touching the disk", async () => {
     safety.beginPlan();
     try {

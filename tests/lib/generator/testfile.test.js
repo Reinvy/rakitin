@@ -62,6 +62,23 @@ describe("generateTestFiles", () => {
     );
   });
 
+  test("allowMissing plans the module test when add module runs in dry-run", async () => {
+    safety.beginPlan();
+
+    const result = await generateTestFiles({
+      module: "ghost",
+      root: root(),
+      allowMissing: true,
+    });
+
+    expect(result.created).toEqual(["tests/modules/ghost.test.js"]);
+    expect(fs.existsSync(path.join(root(), "tests/modules/ghost.test.js"))).toBe(false);
+    expect(safety.getPlan()).toContainEqual({
+      op: "create",
+      path: path.join(root(), "tests/modules/ghost.test.js"),
+    });
+  });
+
   test("rejects path-traversal module names", async () => {
     await expect(generateTestFiles({ module: "../evil", root: root() })).rejects.toThrow(
       "tidak valid"

@@ -285,6 +285,31 @@ describe("generateWebSocket", () => {
     expect(fs.existsSync(path.join(root, "app"))).toBe(false);
   });
 
+  test("allowMissingModule dry-run plans a handler for a module created in the same run", async () => {
+    const root = newRoot();
+    safety.beginPlan();
+
+    const result = await generateWebSocket({
+      root,
+      module: "ghost",
+      path: "/socket",
+      allowMissingModule: true,
+      architecture: "simple",
+    });
+
+    expect(result.created).toEqual(
+      expect.arrayContaining([
+        "app/ws/handlers/ghost.handler.js",
+        "app/ws/handlers/index.js",
+        "app/ws/index.js",
+      ])
+    );
+    expect(fs.existsSync(path.join(root, "app"))).toBe(false);
+    expect(safety.getPlan().map((entry) => entry.path)).toContain(
+      path.join(root, "app/ws/handlers/ghost.handler.js")
+    );
+  });
+
   test("dry-run records the plan and writes nothing", async () => {
     const root = newRoot();
     safety.beginPlan();

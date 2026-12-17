@@ -236,6 +236,77 @@ describe("add module", () => {
     expect(result.ok).toBe(true);
   });
 
+  test("dry-run plans graphql, validation and test extras for a module it also creates", async () => {
+    safety.beginPlan();
+
+    const result = await addCommand(
+      "module",
+      "survey",
+      ctx({
+        arch: "modular",
+        orm: "none",
+        template: "graphql",
+        withValidation: true,
+        withTests: true,
+      })
+    );
+
+    expect(result.ok).toBe(true);
+    expect(result.created).toEqual(
+      expect.arrayContaining([
+        "app/modules/survey/controllers/survey.controller.js",
+        "app/graphql/schema.graphql",
+        "app/graphql/resolvers.js",
+        "app/shared/validators/survey.validator.js",
+        "tests/modules/survey.test.js",
+        "app/routes/index.js",
+      ])
+    );
+    for (const rel of [
+      "app/modules/survey",
+      "app/graphql",
+      "app/shared/validators/survey.validator.js",
+      "tests/modules/survey.test.js",
+      "app/routes/index.js",
+    ]) {
+      expect(exists(rel)).toBe(false);
+    }
+    const planPaths = safety.getPlan().map((entry) => entry.path);
+    expect(planPaths).toEqual(
+      expect.arrayContaining([
+        abs("app/graphql/schema.graphql"),
+        abs("app/graphql/resolvers.js"),
+        abs("app/shared/validators/survey.validator.js"),
+        abs("tests/modules/survey.test.js"),
+        abs("app/routes/index.js"),
+      ])
+    );
+  });
+
+  test("dry-run realtime template plans a WebSocket handler without a module on disk", async () => {
+    safety.beginPlan();
+
+    const result = await addCommand(
+      "module",
+      "chat",
+      ctx({ arch: "simple", orm: "none", template: "realtime" })
+    );
+
+    expect(result.ok).toBe(true);
+    expect(result.created).toEqual(
+      expect.arrayContaining([
+        "app/modules/chat/chat.controller.js",
+        "app/ws/handlers/chat.handler.js",
+        "app/ws/index.js",
+      ])
+    );
+    expect(exists("app/modules/chat/chat.controller.js")).toBe(false);
+    expect(exists("app/ws")).toBe(false);
+    expect(safety.getPlan().map((entry) => entry.path)).toContain(
+      abs("app/ws/handlers/chat.handler.js")
+    );
+  });
+
   test("ensureDependencies is a no-op under --no-install (no child process)", async () => {
     const execSpy = installer.internals.execCommand;
 
@@ -281,6 +352,22 @@ describe("add middleware / config", () => {
     expectRelativeAndOnDisk(result.created);
     expect(result.created).toEqual(["app/shared/middlewares/auth.middleware.js"]);
     expect(result.data.name).toBe("auth");
+  });
+
+  test("uses the positional name for custom middleware and custom config", async () => {
+    const middleware = await addCommand(
+      "middleware",
+      "custom",
+      ctx({ arch: "simple", orm: "none", name: "trace-id" })
+    );
+    expect(middleware.created).toEqual([
+      "app/shared/middlewares/trace-id.middleware.js",
+    ]);
+    expect(middleware.data.name).toBe("trace-id");
+
+    const config = await addCommand("config", "custom", ctx({ name: "api-key" }));
+    expect(config.created).toContain("app/shared/config/api-key.config.js");
+    expect(config.data.name).toBe("api-key");
   });
 
   test("rejects an unknown middleware kind", async () => {
@@ -334,6 +421,29 @@ describe("add middleware / config", () => {
       expect.arrayContaining([
         abs("app/shared/config/redis.config.js"),
         abs(".env.example"),
+      ])
+    );
+  });
+});
+
+describe("list catalog", () => {
+  test("includes umbrella core commands alongside generated families", () => {
+    const { listCommand } = require("../../lib/commands/list");
+    const result = listCommand(ctx());
+    const commands = result.data.catalog.map((entry) => entry.command);
+
+    expect(commands).toEqual(
+      expect.arrayContaining([
+        "init",
+        "config",
+        "add",
+        "recipe",
+        "integrate",
+        "plugin",
+        "info",
+        "doctor",
+        "list",
+        "add module",
       ])
     );
   });
