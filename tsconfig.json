@@ -34,7 +34,6 @@
     /* Additional checks */
     "forceConsistentCasingInFileNames": true,
     "noPropertyAccessFromIndexSignature": false,
-    "skipLibCheck": true,
 
     /* Advanced options */
     "resolveJsonModule": true,
