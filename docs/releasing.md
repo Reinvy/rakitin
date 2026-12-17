@@ -45,7 +45,9 @@ git push origin vX.Y.Z
 
 Triggers on pushed tags matching `v*`:
 
-1. Installs dependencies with `npm ci` on **Node 22.x**.
+1. Installs npm `^11.15.0` globally (trusted publishing needs npm CLI
+   `>=11.5.1`; Node 22.x bundles npm 10.x) and then dependencies with
+   `npm ci` on **Node 22.x**.
 2. Runs `npm run typecheck` (the `prepublishOnly` gate also runs typecheck
    during `npm publish`; no build step exists).
 3. Publishes with `npm publish --provenance` via npm **trusted publishing
