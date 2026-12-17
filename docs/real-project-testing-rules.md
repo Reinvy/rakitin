@@ -26,7 +26,10 @@ jaringan, atau bergantung pada state proyek sebelumnya.
    `package.json`/`package-lock.json` repo berubah.
 2. **Selalu `--no-install`.** Setiap pemanggilan CLI wajib menyertakan
    `--no-install` agar suite sepenuhnya offline dan tidak menyentuh
-   `node_modules`.
+   `node_modules`. Pengecualian satu-satunya adalah skenario alur installer
+   yang memakai shim `npm`/`pnpm`/`yarn`/`bun`/`npx` palsu di temp dir (tanpa
+   jaringan) untuk memverifikasi `--pm`, `--no-install`, `--dry-run`, dan
+   pelaporan kegagalan instalasi.
 3. **Jalankan binary asli.** Panggil `bin/rakitin.js` lewat `spawnSync`
    (atau `node bin/rakitin.js` dari shell). Jangan panggil `addCommand()`
    langsung — itu tugas suite unit/integrasi, bukan real-project.
@@ -56,8 +59,12 @@ npm test
 
 `npm run test:real-project` menjalankan
 [`tests/scripts/test-real-project.js`](../tests/scripts/test-real-project.js):
-ia meng-spawn CLI di direktori sementara, selalu `--no-install`, mem-parse
-envelope JSON, dan keluar non-zero bila ada skenario yang gagal.
+ia meng-spawn CLI di direktori sementara, selalu `--no-install` (kecuali
+skenario shim installer offline), mem-parse envelope JSON, dan keluar non-zero
+bila ada skenario yang gagal. Runner ini dan `npm run test:e2e` memakai array
+skenario yang sama dari
+[`tests/helpers/e2e-scenarios.js`](../tests/helpers/e2e-scenarios.js) dengan
+harness bersama [`tests/helpers/e2e-harness.js`](../tests/helpers/e2e-harness.js).
 
 `npm run test:e2e` menjalankan
 [`tests/e2e/real-project.test.js`](../tests/e2e/real-project.test.js) dengan
@@ -150,13 +157,15 @@ diff -q /tmp/g1 app/routes/index.js && echo IDENTICAL
 
 ---
 
-## 6. Boot Smoke (opsional, butuh `express` terpasang)
+## 6. Boot Smoke dan Runtime Probe (hermetik)
 
 ```bash
 node -e "require('./app/routes')"        # router harus load tanpa error
 ```
 
-Bila skenario ingin menguji HTTP nyata, install `express` di direktori
-sementara (jaringan) lalu jalankan `app.listen(0)` — jangan pernah mengandalkan
-`node_modules` repository untuk ini, dan jangan menambahkan skenario jaringan
-ke suite default.
+Untuk probe runtime nyata (Express/supertest, Joi, JWT, GraphQL, WebSocket,
+ORM) tanpa jaringan, harness membuat symlink sementara
+`<sandbox>/node_modules -> <repo>/node_modules` (devDependencies yang sudah
+dipasang oleh `npm ci`), menjalankan probe di dalam sandbox, lalu menghapus
+symlink di blok `finally`. Jangan pernah menulis ke `node_modules` repository
+atau memanggil jaringan; seluruh file hasil tetap berada di direktori sementara.

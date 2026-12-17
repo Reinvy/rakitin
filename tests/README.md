@@ -18,8 +18,10 @@ tests/
 │                               #   websocket, testfile
 ├── integration/                # alur multi-perintah (end-to-end, directory-structure)
 ├── regression/                 # guard bug historis + public API surface
-├── e2e/real-project.test.js    # spawn CLI nyata di proyek sementara
-├── scripts/test-real-project.js# smoke E2E standalone (npm run test:real-project)
+├── e2e/real-project.test.js    # wrapper Jest untuk skenario E2E bersama
+├── helpers/e2e-harness.js      # harness sandbox, CLI JSON, probe runtime, shim PM
+├── helpers/e2e-scenarios.js    # matriks skenario E2E yang dipakai Jest + standalone
+├── scripts/test-real-project.js# runner E2E standalone (npm run test:real-project)
 └── fixtures/                   # plugin demo, dsb.
 ```
 
@@ -154,11 +156,13 @@ Menjalankan binary CLI nyata di proyek sementara. Aturan lengkap:
 
 `.github/workflows/ci.yml`:
 
-- **Matrix Node 22.x / 24.x** → `npm run test:ci`.
+- **Matrix Node 22.x / 24.x** → `npm run test:ci` (termasuk E2E Jest dan
+  runtime probe hermetik).
 - **Tree-dirty gate**: setelah suite, `git diff --exit-code` harus bersih —
   suite tidak boleh mengubah repository.
 - **Stdout purity**: perintah `--json` diuji dengan `jq -e .` sehingga stdout
   hanya berisi satu objek JSON.
 - Job **lint** (ESLint flat config, termasuk `no-console` untuk `lib/**`),
   **typecheck** (`tsc --noEmit`, tanpa `skipLibCheck`), dan **smoke** (CLI
-  headless di direktori sementara + bukti dry-run tidak menyentuh disk).
+  headless di direktori sementara + bukti dry-run tidak menyentuh disk +
+  `npm run test:real-project`).
