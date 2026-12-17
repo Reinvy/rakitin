@@ -224,6 +224,16 @@ describe("buildPluginContext", () => {
     expect(ctx.dryRun).toBe(true);
     safety.resetPlan();
   });
+
+  test("plan is a live getter over the current safety plan", () => {
+    const root = freshRoot();
+    safety.beginPlan();
+    const ctx = host.buildPluginContext({ root }, {});
+    expect(ctx.plan).toEqual([]);
+    safety.writeFileIfNotExistsSafe(path.join(root, "planned.txt"), "x");
+    expect(ctx.plan).toEqual([{ op: "create", path: path.join(root, "planned.txt") }]);
+    safety.resetPlan();
+  });
 });
 
 describe("getHooks", () => {
@@ -240,6 +250,70 @@ describe("getHooks", () => {
       ]);
       for (const name of Object.keys(hooks)) expect(hooks[name]).toEqual([]);
     }
+  });
+
+  test("a throwing preGenerate fires onError and a failing onError does not mask it", async () => {
+    const root = freshRoot();
+    writePluginFile(
+      root,
+      "throwing-hooks.js",
+      `
+      global.__rakitinHookLog = [];
+      module.exports = {
+        apiVersion: 1,
+        name: "throwing-hooks",
+        generators: { "throw-gen": { generate: async () => ({}) } },
+        hooks: {
+          preGenerate() {
+            global.__rakitinHookLog.push("pre");
+            throw new Error("pre-fail");
+          },
+          onError(ctx, error) {
+            global.__rakitinHookLog.push("onError:" + error.message);
+            throw new Error("onError-fail");
+          },
+        },
+      };
+      `
+    );
+    const context = contextFor(root, ["./throwing-hooks.js"]);
+
+    await expect(
+      runWithPlugins(context, { command: "add" }, async () => "unreachable")
+    ).rejects.toThrow("pre-fail");
+    expect(global.__rakitinHookLog).toEqual(["pre", "onError:pre-fail"]);
+    delete global.__rakitinHookLog;
+  });
+
+  test("an async loadPlugins result is reported as an explicit host error", () => {
+    const root = freshRoot();
+    const original = host.loadPlugins;
+    host.loadPlugins = jest.fn().mockResolvedValue({ plugins: [], errors: [] });
+    try {
+      const { loadPluginReport } = require("../../lib/commands/plugin-seam");
+      const report = loadPluginReport(root, {});
+      expect(report.errors).toHaveLength(1);
+      expect(report.errors[0].message).toContain(
+        "loadPlugins mengembalikan Promise yang tidak didukung"
+      );
+    } finally {
+      host.loadPlugins = original;
+    }
+  });
+
+  test("catalog includes plugin-contributed commands", () => {
+    const root = freshRoot();
+    const { buildCatalog } = require("../../lib/commands/list");
+    const catalog = buildCatalog(contextFor(root, [FIXTURE]));
+    expect(catalog).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          command: "demo-hello",
+          name: "demo-hello",
+          tier: "plugin",
+        }),
+      ])
+    );
   });
 
   test("flattens plugin hooks and fires them around a command body", async () => {

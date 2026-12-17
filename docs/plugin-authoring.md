@@ -149,7 +149,7 @@ function generate(ctx, args) {
 
 Also available on `ctx`: `naming` (use `ctx.naming.assertSafeName` /
 `ctx.naming.toIdentifier` for every name and identifier you emit),
-`plan` (the current dry-run plan snapshot), `logger`, and `config`.
+`plan` (a live getter over the current dry-run plan), `logger`, and `config`.
 
 ### 3.2 Dependency kinds
 
@@ -163,9 +163,12 @@ dependencies: { "plugin:audit-log": ["pino"] }
 `true` when merged). Every generator id automatically gets an empty default
 kind `plugin:<id>`, so declaring packages is optional.
 
-The host's `getExtraKinds()` is merged into the install step
-(`ensureDependencies(kinds, { extraKinds })`), so plugin packages install with
-the project's package manager, once, honoring `--no-install`/`--dry-run`.
+`generator.generate(...)` runs **before** `ensureDependencies(...)`, so a
+`ctx.registerKind(...)` call made inside `generate` affects the install for
+that same command. Plugin dependency kinds are exposed through the host's
+`getExtraKinds()` and passed to `ensureDependencies(kinds, { extraKinds })`
+(never as plugin records), so plugin packages install with the project's
+package manager, once, honoring `--no-install`/`--dry-run`.
 
 ---
 
@@ -176,11 +179,11 @@ commands: [{ name: "audit", describe: "…", builder: (y) => y, handler: async (
 ```
 
 The host exposes them through `getPluginCommands(context)` (normalized to
-`{name, describe, builder?, handler, plugin}`), which is the seam for
-embedders and future CLI registration. **The CLI itself does not yet register
-plugin commands as yargs commands** — reach a plugin capability today through
-`rakitin add <generator-id>` or by calling the host API
-(`require("rakitin").plugins.getPluginCommands()`).
+`{name, describe, builder?, handler, plugin}`). **The CLI registers
+plugin-contributed commands with yargs**: `bin/rakitin.js` loads them at
+startup, skips names that collide with core commands, and dispatches
+`rakitin <command>` through `run()` with `buildPluginContext()`. They also
+appear in `rakitin list` (`tier: "plugin"`).
 
 `handler(argv, ctx)` receives the parsed argv and the same `ctx` shape as a
 generator.
@@ -202,7 +205,7 @@ generator.
 | `logger` | the shared logger (`lib/utils/logger.js`) |
 | `safety` | `lib/safety.js` (write helpers, plan API, marker engine) |
 | `naming` | `lib/naming.js` |
-| `plan` | a snapshot of the current plan (`safety.getPlan()`) |
+| `plan` | live getter returning the current plan (`safety.getPlan()`) |
 | `registerKind(kind, packages)` | register an extra dependency kind |
 
 The context is tolerant: a partial or empty input never throws, and a
@@ -230,7 +233,9 @@ Hooks fire from exactly two places in the core
 
 Hooks from every loaded plugin run in plugin load order. Keep them fast and
 side-effect-light: they run inside the user's command, and an exception from
-`preGenerate`/`preInstall` aborts the command (with `onError` fired).
+`preGenerate`/`preInstall` aborts the command (with `onError` fired). A
+`preGenerate` exception also fires `onError`; a failing `onError` hook is
+swallowed so it never masks the original error.
 
 ---
 

@@ -737,14 +737,18 @@ Health-check with actionable detail. Checks:
 
 | Check | Statuses | Logic |
 | --- | --- | --- |
-| `package.json` | ok/fail | fail when the cwd has no `package.json` |
+| `package.json` | ok/fail | fail when the cwd has no `package.json` or when it exists but cannot be parsed |
+| `Config` / `Config keys` | ok/fail/warn | active config loaded via `Config`; invalid JSON/JS is a `fail`; unknown rc keys (excluding `$schema`) are a `warn` |
 | `Express` | ok/warn | warn when Express is absent |
 | `Struktur app/` | ok/warn | warn when `app/` does not exist yet |
+| `Syntax JS app/` | ok/fail | compiles every `.js` under `app/` with `vm.Script` (never executes it); up to 3 failures are listed |
 | `Router utama` | ok/warn/fail | fail when `app/routes/index.js` cannot be read or does not parse (`vm.Script`); warn without markers; ok with markers |
 | `Modul` | ok/warn | warn when there are no modules or mixed architectures |
+| `Wiring modul` | warn | existing module routers absent from the main router source (`rakitin integrate` fixes) |
 | `require "<pkg>"` | warn | one check per dangling require found in `app/**/*.js` (non-relative, non-builtin, not declared in `package.json`) |
-| `plugins` | ok/warn | one warn per plugin load error, or `N plugin dimuat tanpa error` |
+| `plugins` | ok/warn | one warn per plugin load error, or `N plugin dimuat tanpa error` (suppressed when config is invalid) |
 | `dependency <kind>` | warn | fired when a generated feature exists on disk but a package from its `KIND_DEPENDENCIES` kind is missing (auth middleware, validators, YAML docs, GraphQL, WebSocket, test files, Prisma schema) |
+| `dependency ORM <Orm>` | warn | fired when an ORM is declared in `package.json` but one of its `KIND_DEPENDENCIES` packages is missing |
 
 `data` = `{checks: [{name, status, detail}], summary: {ok, warn, fail}}`;
 a failing check (`fail > 0`) sets `ok:false` and exit code 1. `--json`
@@ -763,8 +767,8 @@ rakitin list [--json]
 
 The generator catalog, **derived from the live registries** (dependency
 manifest, middleware/config/util kind lists, module architectures +
-`--template` variants, recipes, plugin generators) so it cannot drift from
-what the CLI generates. `data.catalog[]` entries are
+`--template` variants, recipes, plugin generators, and plugin commands) so it
+cannot drift from what the CLI generates. `data.catalog[]` entries are
 `{command, kind?, name?, describe, tier}` with tier ∈
 `basic | intermediate | advanced | plugin`.
 
