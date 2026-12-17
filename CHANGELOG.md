@@ -7,68 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-17
+
 ### Added
 
 - `feat(cli)`: strict yargs validation, `RAKITIN_JSON=1` env mode,
-  `--cli-version`, `--cwd` root isolation and a single JSON result envelope
-  with root-relative POSIX `created`/`skipped` paths.
-- `feat(config)`: centralized config file resolution in
-  `lib/config/files.js`; precedence is env (`RAKITIN_*`) >
-  `package.json#rakitin` > first active config file (`.rakitinrc.json`,
-  `.rakitinrc`, `rakitin.config.json`, `rakitin.config.js`). Writes target the
-  active file and never shadow a `.js` config.
-- `feat(safety)`: hardened marker validation and marker-less insertion;
-  idempotent `integrate` with stale-router clearing, middleware ordering and
-  planned-module support; unique `.bak` backups, `--overwrite`, and
-  side-effect-free `--dry-run`.
-- `feat(installer)`: captured child stdout/stderr with `shell:false`,
-  node_modules-based `isPackageInstalled`, and install-failure data
-  (`success`, `failed`, `skipped`) surfaced via warning + `nextSteps` in
-  `add`/`init`/`recipe`; `--no-install`, `--pm` and `--dry-run` are honored by
-  every install path.
-- `feat(plugins)`: hook context/plan semantics, async loader rejection as
-  data, plugin commands/generators/actions in `list`, and plugin diagnostics
-  in `doctor`.
-- `feat(generator)`: sanitized naming/variants and module inspection;
-  `add endpoint` resource options + field validation + runtime validation;
-  `add validation --from-module` extraction for Prisma/Sequelize/Mongoose/
-  TypeORM; hardened `recipe auth` (bcrypt, JWT, public-role rejection,
-  conflict guard); GraphQL/WebSocket wiring with runtime/read-only checks;
-  docs derived from effective router routes; ORM bootstraps (Prisma
-  multi-file, Sequelize env, Mongoose, TypeORM); opt-in generated HTTP smoke
-  tests; package-manager-aware Dockerfile recipe.
-- `feat(validation)`: `add module --with-validation` emits a Joi validator and
-  wires validation middleware into module routers.
-- `feat(types)`: per-subpath `types/*.d.ts` declarations aligned with runtime
-  exports, plus public-API regression checks.
-- `feat(e2e)`: shared hermetic scenario harness
-  (`tests/helpers/e2e-harness.js`, `tests/helpers/e2e-scenarios.js`) used by
-  both Jest E2E and the standalone `npm run test:real-project` runner;
-  runtime probes use a temporary symlink to repo devDependencies and installer
-  tests use offline fake package-manager shims.
-- `chore(deps)`: runtime-test devDependencies (`bcryptjs`, `dayjs`, `dotenv`,
-  `joi`, `jsonwebtoken`, `swagger-jsdoc`, `swagger-ui-express`, `uuid`); CI
-  triggers on `development` and runs the standalone real-project suite.
-
-### Changed
-
-- `refactor(commands)`: `list` catalog now includes umbrella core commands
-  (`init`, `config`, `add`, `recipe`, `integrate`, `plugin`, `info`, `doctor`,
-  `list`) in addition to generated families and plugin entries.
-- `fix(commands)`: `add middleware custom` / `add config custom` honor the
-  positional name; dry-run `add module` plans GraphQL/WebSocket extras,
-  validators and tests even when the module is created in the same planned run.
-- `fix(doctor)`: distinguishes missing vs corrupt `package.json`, invalid
-  config, unknown config keys, syntax compile checks, dangling requires,
-  ORM dependency gaps and unwired modules with actionable details.
-
-## [3.0.0] - 2026-09-30
-
-### Added
-
-- `feat(cli)`: `--cli-version` (yargs is built with `.version(false)`, so
-  `--version` is free for `add docs --api-version`); bare `$0` prints a
-  non-interactive project summary + next steps and exits 0.
+  `--cli-version` (yargs is built with `.version(false)`, so `--version` is
+  free for `add docs --api-version`), `--cwd` root isolation, a single JSON
+  result envelope with root-relative POSIX `created`/`skipped` paths, and bare
+  `$0` printing a non-interactive project summary + next steps and exiting 0.
 - `feat(cli)`: `rakitin add graphql [--module <m>]` — GraphQL layer
   (`graphql` + `graphql-http`, `app/graphql/**`, `mountGraphQL(app, basePath)`,
   a `graphql({source})` execution helper, per-module SDL/resolver wiring in the
@@ -118,6 +65,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   projects (always `--no-install`) and exits non-zero on any scenario failure.
 - `feat(test)`: `tests/regression/public-api.test.js` pins the runtime export
   names of every `exports` subpath against `types/index.d.ts`.
+- `feat(config)`: centralized config file resolution in
+  `lib/config/files.js`; precedence is env (`RAKITIN_*`) >
+  `package.json#rakitin` > first active config file (`.rakitinrc.json`,
+  `.rakitinrc`, `rakitin.config.json`, `rakitin.config.js`). Writes target the
+  active file and never shadow a `.js` config.
+- `feat(safety)`: hardened marker validation and marker-less insertion;
+  idempotent `integrate` with stale-router clearing, middleware ordering and
+  planned-module support; unique `.bak` backups, `--overwrite`, and
+  side-effect-free `--dry-run`.
+- `feat(installer)`: captured child stdout/stderr with `shell:false`,
+  node_modules-based `isPackageInstalled`, and install-failure data
+  (`success`, `failed`, `skipped`) surfaced via warning + `nextSteps` in
+  `add`/`init`/`recipe`; `--no-install`, `--pm` and `--dry-run` are honored by
+  every install path.
+- `feat(plugins)`: hook context/plan semantics, async loader rejection as
+  data, plugin commands/generators/actions in `list`, and plugin diagnostics
+  in `doctor`.
+- `feat(generator)`: sanitized naming/variants and module inspection;
+  `add endpoint` resource options + field validation + runtime validation;
+  `add validation --from-module` extraction for Prisma/Sequelize/Mongoose/
+  TypeORM; hardened `recipe auth` (bcrypt, JWT, public-role rejection,
+  conflict guard); GraphQL/WebSocket wiring with runtime/read-only checks;
+  docs derived from effective router routes; ORM bootstraps (Prisma
+  multi-file, Sequelize env, Mongoose, TypeORM); opt-in generated HTTP smoke
+  tests; package-manager-aware Dockerfile recipe.
+- `feat(validation)`: `add module --with-validation` emits a Joi validator and
+  wires validation middleware into module routers.
+- `feat(types)`: per-subpath `types/*.d.ts` declarations aligned with runtime
+  exports, plus public-API regression checks.
+- `feat(e2e)`: shared hermetic scenario harness
+  (`tests/helpers/e2e-harness.js`, `tests/helpers/e2e-scenarios.js`) used by
+  both Jest E2E and the standalone `npm run test:real-project` runner;
+  runtime probes use a temporary symlink to repo devDependencies and installer
+  tests use offline fake package-manager shims.
+- `chore(deps)`: runtime-test devDependencies (`bcryptjs`, `dayjs`, `dotenv`,
+  `joi`, `jsonwebtoken`, `swagger-jsdoc`, `swagger-ui-express`, `uuid`); CI
+  triggers on `development` and runs the standalone real-project suite.
 
 ### Changed
 
@@ -161,6 +145,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   async functions) were deleted or rewritten.
 - `chore(ci)`: matrix Node 22.x/24.x, a `git diff --exit-code` tree-dirty gate,
   a `jq -e .` stdout-purity step, and a dry-run zero-mutation smoke job.
+- `refactor(commands)`: `list` catalog now includes umbrella core commands
+  (`init`, `config`, `add`, `recipe`, `integrate`, `plugin`, `info`, `doctor`,
+  `list`) in addition to generated families and plugin entries.
+- `fix(commands)`: `add middleware custom` / `add config custom` honor the
+  positional name; dry-run `add module` plans GraphQL/WebSocket extras,
+  validators and tests even when the module is created in the same planned run.
+- `fix(doctor)`: distinguishes missing vs corrupt `package.json`, invalid
+  config, unknown config keys, syntax compile checks, dangling requires,
+  ORM dependency gaps and unwired modules with actionable details.
 
 ### Fixed
 
