@@ -321,7 +321,8 @@ rakitin config set arch simple --dry-run --json | jq '.plan'
 rakitin add module <name> [--arch simple|modular]
     [--orm none|prisma|sequelize|mongoose|typeorm]
     [--template crud|readonly|graphql|realtime]
-    [--with-tests] [--pm PM] [--no-install] [--yes] [--dry-run] [--json]
+    [--with-tests] [--with-validation|--no-with-validation]
+    [--pm PM] [--no-install] [--yes] [--dry-run] [--json]
 ```
 
 `<name>` is required. Without it (and without `--yes`) the command prompts;
@@ -340,7 +341,8 @@ Artifacts:
 | `simple` | `app/modules/<kebab>/<kebab>.controller.js`, `<kebab>.service.js`, `<kebab>.router.js` |
 | + ORM | modular: `models/<kebab>.model.js` (or `entities/<kebab>.entity.js` for TypeORM) or `prisma/schema/<kebab>.prisma`; simple: `<kebab>.model.js` / `<kebab>.entity.js` |
 | + `orm none`, modular | `models/<kebab>.model.js` placeholder stub |
-| + `--with-tests` (or `generateTestFiles`) | `tests/modules/<kebab>.test.js` |
+| + `--with-tests` (or `generateTestFiles`) | `tests/modules/<kebab>.test.js` + Jest infra (`jest.config.js`, `tests/setup.js`) |
+| + validation layer | `app/shared/validators/<kebab>.validator.js` (kind `validation:joi`) + `validateBody(...)` middleware in the router for create/update |
 | + `--template graphql` | `app/graphql/**` wired for the module |
 | + `--template realtime` | `app/ws/**` with `<kebab>.handler.js` |
 
@@ -360,9 +362,20 @@ duplication):
 | `graphql` | all five | + `app/graphql/**` for the module (kind `graphql:core`) |
 | `realtime` | all five | + `app/ws/**` handler for the module (kind `websocket:ws`) |
 
+Validation is on by default when the active preset/config has
+`generateValidationLayer` (intermediate/advanced), controlled by
+`--with-validation` / `--no-with-validation`. `readonly` modules never get a
+validator. When enabled, `add module` generates
+`app/shared/validators/<kebab>.validator.js` from the declared
+`name:string:true` field (extend it as needed), wires `validateBody(<camel>CreateSchema)`
+and `validateBody(<camel>UpdateSchema)` before `create`/`update` (returning
+`400 { message, data: null }` on invalid bodies, assigning validated
+`req.body`), and records `data.validation`.
+
 Dependencies install exactly once through the manifest, with the union of
-kinds (`module:<orm>`, plus `graphql:core` / `websocket:ws` / `test:dev`).
-With `--no-install` or `--dry-run` nothing is spawned.
+kinds (`module:<orm>`, plus `validation:joi` / `graphql:core` /
+`websocket:ws` / `test:dev`). With `--no-install` or `--dry-run` nothing is
+spawned.
 
 When `autoIntegrateRouter` is on, the command calls `integrate` itself and
 reports the router file in `created[]`.
@@ -834,7 +847,7 @@ Per-command installs come from the single registry in
 | `add module --orm prisma` | `module:prisma` | `@prisma/client`, `prisma`, `dotenv` |
 | `add module --orm sequelize` | `module:sequelize` | `sequelize`, `mysql2` |
 | `add module --orm mongoose` | `module:mongoose` | `mongoose` |
-| `add module --orm typeorm` | `module:typeorm` | `typeorm`, `reflect-metadata` |
+| `add module --orm typeorm` | `module:typeorm` | `typeorm`, `reflect-metadata`, `mysql2` |
 | `add middleware auth` | `middleware:auth` | `jsonwebtoken` |
 | `add validation` | `validation:joi` | `joi` |
 | `add docs openapi-yaml` | `docs:openapi-yaml` | — (built-in emitter) |

@@ -246,10 +246,11 @@ describe("add module", () => {
     );
 
     expect(execSpy).not.toHaveBeenCalled();
+    expect(result.data.validation).toBe(true);
     expect(result.data.install).toEqual({
       success: true,
       installed: [],
-      skipped: ["sequelize", "mysql2"],
+      skipped: ["sequelize", "mysql2", "joi"],
       failed: [],
     });
   });

@@ -217,6 +217,10 @@ const cli = loadYargs(process.argv.slice(2))
           describe: "Varian template modul (crud|readonly|graphql|realtime)",
         })
         .option("with-tests", { type: "boolean", describe: "Sekalian buat file test modul" })
+        .option("with-validation", {
+          type: "boolean",
+          describe: "Sertakan validator Joi + middleware validasi di router modul",
+        })
         .option("custom-name", { type: "string", describe: "Nama untuk kind custom" })
         .option("resource", { type: "string", describe: "Resource endpoint" })
         .option("fields", { type: "string", describe: "Spec field, contoh: name:string,price:number" })
