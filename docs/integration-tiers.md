@@ -224,3 +224,7 @@ missing from `package.json`, the generated code would throw at require time.
 `doctor` derives that check from `KIND_DEPENDENCIES`, so it covers the auth
 middleware, validators, YAML docs, GraphQL, WebSocket, test files and Prisma
 schemas.
+
+Related docs: [configuration.md](./configuration.md) (preset/ORM defaults) ·
+[library-api.md](./library-api.md) (`deps` namespace) · [cli-reference.md](./cli-reference.md)
+(commands and flags) · [documentation index](./README.md).

@@ -506,8 +506,13 @@ no `node_modules`).
 | Add env keys | `safety.mergeEnvExample` only (§6.4) |
 | Reuse path conventions | `getPaths(root)` at call time (§8) |
 | See it in `rakitin list` | the catalog is derived from the live registries — register the kind/architecture/template and it appears |
+| Document public exports/types | [library-api.md](./library-api.md) + `types/*.d.ts` |
+| Change config fields/defaults | [configuration.md](./configuration.md) + `rakitin.schema.json` |
 
 Related docs: [cli-reference.md](./cli-reference.md),
+[library-api.md](./library-api.md),
+[configuration.md](./configuration.md),
 [integration-tiers.md](./integration-tiers.md),
 [coding-standards.md](./coding-standards.md),
-[module-examples.md](./module-examples.md).
+[module-examples.md](./module-examples.md),
+[documentation index](./README.md).

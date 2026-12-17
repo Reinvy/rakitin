@@ -1,92 +1,46 @@
-## 📝 Deskripsi Pull Request / Pull Request Description
+## Summary
 
-Silakan berikan deskripsi singkat tentang perubahan yang Anda buat:
-Please provide a brief description of the changes you made:
+Brief description of what changed and why.
 
-## 🎯 Jenis Perubahan / Type of Change
+## Type of change
 
-Pilih jenis perubahan yang relevan:
-Select the relevant type of change:
+- [ ] Bug fix
+- [ ] New feature
+- [ ] Documentation
+- [ ] Refactor
+- [ ] Tests
+- [ ] Chore / CI
 
-- [ ] 🐛 Bug fix (perbaikan bug yang tidak merusak fungsionalitas)
-- [ ] ✨ New feature (fitur baru yang menambah fungsionalitas)
-- [ ] 📚 Documentation (perubahan dokumentasi saja)
-- [ ] 🎨 Code style update (formatting, lokal variabel, dll)
-- [ ] ♻️ Refactoring (perubahan kode yang bukan fitur atau perbaikan bug)
-- [ ] ⚡ Performance improvement (peningkatan performa)
-- [ ] ✅ Test (menambah atau memperbaiki tes)
-- [ ] 🧪 Build (perubahan yang mempengaruhi sistem build)
-- [ ] 🔧 CI (perubahan pada konfigurasi CI)
-- [ ] 📦 Chore (pekerjaan rutin seperti pembaruan dependensi)
-- [ ] 🔄 Other (jelaskan di bawah)
+## Related issues
 
-## 📋 Checklist / Checklist
+- Closes #
+- Related to #
 
-Sebelum mengirimkan PR, pastikan Anda telah:
-Before submitting the PR, make sure you have:
+## Checklist
 
-- [ ] Membaca [Contributing Guidelines](../CONTRIBUTING.md)
-- [ ] Mengecek kode Anda sesuai dengan [coding standards](../docs/coding-standards.md)
-- [ ] Menambah atau memperbarui dokumentasi yang relevan
-- [ ] Menambah atau memperbarui tes untuk perubahan Anda
-- [ ] Memastikan semua tes lulus (`npm test`)
-- [ ] Memastikan kode linter lulus (`npm run lint`)
-- [ ] Memastikan typecheck lulus (`npm run typecheck`)
-- [ ] Menambahkan entri di [CHANGELOG.md](../CHANGELOG.md) jika perlu
-- [ ] Memberikan deskripsi yang jelas untuk perubahan Anda
+- [ ] Read [CONTRIBUTING.md](../CONTRIBUTING.md) and [docs/coding-standards.md](../docs/coding-standards.md)
+- [ ] PR targets the `development` branch
+- [ ] `npm run lint` passes
+- [ ] `npm run typecheck` passes
+- [ ] `npm test` passes and leaves the git tree clean
+- [ ] `npm run test:real-project` passes (required when CLI/E2E paths changed)
+- [ ] `npm pack --dry-run` checked (when package files/exports change)
+- [ ] Docs updated where needed (`README.md`, `docs/cli-reference.md`, `docs/library-api.md`, `docs/configuration.md`)
+- [ ] `CHANGELOG.md` updated under `[Unreleased]` with Conventional Commit style
+- [ ] Tests added/updated for behavior changes
 
-## 🔄 Perubahan Terkait / Related Changes
+## Testing
 
-Apakah ada PR atau issue yang terkait dengan perubahan ini?
-Are there any PRs or issues related to this change?
+Commands run and results:
 
-- Issue #: [Link ke issue terkait]
-- PR #: [Link ke PR terkait]
+```text
+npm run lint
+npm run typecheck
+npm test
+```
 
-## 🧪 Pengujian / Testing
+## Breaking changes
 
-Bagaimana Anda menguji perubahan ini?
-How did you test this change?
-
-### Langkah-langkah Pengujian / Testing Steps
-
-1. / 1.
-2. / 2.
-3. / 3.
-
-### Skenario Pengujian / Test Scenarios
-
-- [ ] Skenario 1: / Scenario 1:
-- [ ] Skenario 2: / Scenario 2:
-- [ ] Skenario 3: / Scenario 3:
-
-## 📸 Screenshots / Tangkapan Layar
-
-Jika perubahan Anda mempengaruhi UI atau menghasilkan output visual, tambahkan tangkapan layar:
-If your changes affect the UI or produce visual output, add screenshots:
-
-## 💬 Pertanyaan atau Kekhawatiran / Questions or Concerns
-
-Apakah ada yang perlu ditinjau atau ditanyakan oleh maintainer?
-Is there anything that needs to be reviewed or asked by maintainers?
-
-## 📝 Catatan untuk Maintainer / Notes for Maintainers
-
-Tambahkan catatan khusus untuk maintainer jika ada:
-Add special notes for maintainers if any:
-
----
-
-## 🚨 Breaking Changes
-
-Jika PR Anda mengandung breaking changes, harap dijelaskan di bawah ini:
-If your PR contains breaking changes, please explain them below:
-
-**Breaking Change Description**: / **Deskripsi Breaking Change**:
-
-**Migration Path**: / **Path Migrasi**:
-
----
-
-**Terima kasih atas kontribusi Anda! 🙏**
-**Thank you for your contribution! 🙏**
+- Conventional Commit style used (e.g. `feat(cli):`, `fix(safety):`, `refactor(commands):`, `feat(plugin):`, `chore!:`):
+- Breaking change description / `BREAKING CHANGE:` / migration path:
+  - None, or describe the breaking change and migration steps here.

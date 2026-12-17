@@ -1,22 +1,37 @@
 {
   "name": "rakitin",
   "version": "3.0.0",
-  "author": "Reinvy",
+  "author": "Reinvy (https://github.com/Reinvy)",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/Reinvy/rakitin"
   },
-  "description": "CLI rakitin buat generate boilerplate modular backend 😎",
+  "homepage": "https://github.com/Reinvy/rakitin#readme",
+  "bugs": {
+    "url": "https://github.com/Reinvy/rakitin/issues"
+  },
+  "description": "Integration-first CLI and library for adding modules, routes, validation, API docs, GraphQL, WebSocket, tests, and plugins to existing Express projects.",
   "keywords": [
     "cli",
     "generator",
     "express",
+    "nodejs",
     "boilerplate",
-    "modular",
-    "backend",
     "scaffolding",
-    "framework"
+    "backend",
+    "modular",
+    "commonjs",
+    "prisma",
+    "sequelize",
+    "mongoose",
+    "typeorm",
+    "graphql",
+    "websocket",
+    "openapi",
+    "swagger",
+    "testing",
+    "plugin"
   ],
   "main": "lib/index.js",
   "types": "types/index.d.ts",

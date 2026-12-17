@@ -1,20 +1,22 @@
 # Releasing rakitin
 
 This document describes the release process, both automated (GitHub Actions)
-and manual fallback.
+and the manual fallback.
 
 ## Versioning
 
 Semantic Versioning:
 
-- **MAJOR** — breaking changes (e.g. v1.x → v2.0.0).
+- **MAJOR** — breaking changes (e.g. v2.x → v3.0.0).
 - **MINOR** — backward-compatible features.
 - **PATCH** — backward-compatible bug fixes.
 
 Runtime support: Node.js **`^22.13.0 || >=23.5.0`** (the intersection of
-`inquirer@14` and `yargs@18` engine ranges). The package is **CJS-only** — there
-is no `dist/` build and no `build` script. Pre-releases use `vX.Y.Z-rc.N`
-(never published under the stable tag flow).
+`inquirer@14` and `yargs@18` engine ranges). CI and release workflows run on
+**Node 22.x**. The package is **CommonJS-only**: there is no `dist/` build, no
+bundler, and no `build` script. `npm publish` runs `prepublishOnly`
+(`npm run typecheck`) as a publish gate; there is no build step before it.
+Pre-releases use `vX.Y.Z-rc.N` (never published under the stable tag flow).
 
 ## Pre-conditions
 
@@ -30,46 +32,58 @@ is no `dist/` build and no `build` script. Pre-releases use `vX.Y.Z-rc.N`
 
 ## Automated flow (GitHub Actions)
 
-The `Release` workflow (`.github/workflows/release.yml`) publishes whenever a
-tag `v*` is pushed to `main`:
-
-1. Requires the **`NPM_TOKEN`** repository secret (npm access token with
-   `publish` scope). Without it, the publish step fails safely.
-2. Typecheck runs again as a publish gate (`prepublishOnly` → `npm run
-   typecheck`).
-3. `npm publish --provenance` (requires OIDC; enabled by default on GitHub
-   for public repos).
-4. A GitHub Release is created from the tag with auto-generated notes.
-
-> **Workflow drift to fix:** `.github/workflows/release.yml` still runs
-> `npm run build && npm run typecheck`, and it pins Node 20.x — both are stale
-> for v3 (no `build` script; the engine floor is `^22.13.0 || >=23.5.0`).
-> The workflow must drop the build step and move to Node 22.x before the next
-> tag. `npm-publish.yml` has the same Node 20 pin.
-
-### Steps (automated)
+The canonical release path is pushing a **`v*` tag** to `main` (or the
+repository's release branch head):
 
 ```bash
 git checkout main && git pull
-git tag v2.0.0
-git push origin v2.0.0
+git tag vX.Y.Z
+git push origin vX.Y.Z
 ```
 
-Then verify:
+### `Release` workflow (`.github/workflows/release.yml`)
+
+Triggers on pushed tags matching `v*`:
+
+1. Installs dependencies with `npm ci` on **Node 22.x**.
+2. Runs `npm run typecheck` (the `prepublishOnly` gate also runs typecheck
+   during `npm publish`; no build step exists).
+3. Publishes with `npm publish --provenance` using the **`NPM_TOKEN`**
+   repository secret (`NODE_AUTH_TOKEN`). Without it, the publish step fails
+   safely. Provenance uses GitHub OIDC (`id-token: write`, `contents: write`).
+4. Creates a GitHub Release from the tag with auto-generated notes
+   (`gh release create "$GITHUB_REF_NAME" --generate-notes ...`) using the
+   workflow's GitHub token.
+
+### `Node.js Package` workflow (`.github/workflows/npm-publish.yml`)
+
+Triggers on GitHub Release creation (`on: release`, `types: [created]`):
+
+1. **`build` job** on Node 22.x: `npm ci`, then `npm test`.
+2. **`publish-npm` job** (after `build`, Node 22.x): `npm ci`, then
+   `npm publish` using `NODE_AUTH_TOKEN: secrets.npm_token`.
+
+Both workflows exist in the repository: `release.yml` is the canonical tag-push
+flow, while `npm-publish.yml` responds when a Release is created (including one
+created by `release.yml`). Ensure the relevant repository secrets (`NPM_TOKEN`
+for `release.yml`; `npm_token` for `npm-publish.yml`) are configured before
+relying on the automated paths.
+
+### Verify after tags publish
 
 ```bash
-npm view rakitin version          # => 2.0.0
-gh release view v2.0.0
+npm view rakitin version          # => vX.Y.Z (without the v prefix)
+gh release view vX.Y.Z
 ```
 
 ## Manual fallback
 
-If the workflow is not configured (no `NPM_TOKEN`), publish from a machine
-with npm auth:
+If the workflows are not configured (or their secrets are unavailable),
+publish from a clean checkout on a machine with npm auth:
 
 ```bash
-npm publish                       # runs typecheck via prepublishOnly
-gh release create v3.0.0 --generate-notes --title "rakitin v3.0.0"
+npm publish                       # prepublishOnly runs npm run typecheck; no build step
+gh release create vX.Y.Z --generate-notes --title "rakitin vX.Y.Z"
 ```
 
 ## PR-based merge (feature → main)
@@ -80,10 +94,10 @@ gh release create v3.0.0 --generate-notes --title "rakitin v3.0.0"
    gh pr create --base main --head release/vX.Y.Z \
      --title "release: rakitin vX.Y.Z" --body "See CHANGELOG.md"
    ```
-3. Wait for CI: `gh pr checks --watch`.
-4. Merge (maintains history — do not squash if tag parity matters):
+3. Wait for CI (`test`, `lint`, `typecheck`, `smoke`): `gh pr checks --watch`.
+4. Merge (maintain history — do not squash if tag parity matters):
    `gh pr merge --merge`
-5. Tag & publish as above, then sync back:
+5. Tag and publish as above, then sync back:
    ```bash
    git checkout development && git merge main && git push
    ```
@@ -100,7 +114,7 @@ Enable in **Settings → Branches → Add rule** for `main`:
 
 ## Post-release checklist
 
-- [ ] `npm view rakitin version` matches the tag
+- [ ] `npm view rakitin version` matches the tag (`vX.Y.Z` → `X.Y.Z`)
 - [ ] GitHub Release page exists with notes
 - [ ] `development` re-synced with `main`
 - [ ] `CHANGELOG.md` `[Unreleased]` section reset/created

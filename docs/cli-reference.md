@@ -885,5 +885,8 @@ rakitin doctor --json | jq -e '.ok == true'
 
 See also: [architecture.md](./architecture.md) (internals),
 [integration-tiers.md](./integration-tiers.md) (dependency tiers),
+[library-api.md](./library-api.md) (programmatic API),
+[configuration.md](./configuration.md) (`.rakitinrc.json` v3),
 [plugin-authoring.md](./plugin-authoring.md), [graphql.md](./graphql.md),
-[websocket.md](./websocket.md), [migration-v2-to-v3.md](./migration-v2-to-v3.md).
+[websocket.md](./websocket.md), [migration-v2-to-v3.md](./migration-v2-to-v3.md),
+[documentation index](./README.md).

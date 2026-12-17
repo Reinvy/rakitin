@@ -13,8 +13,9 @@
 rakitin **2.0.0** replaced the fully interactive v1 UX with a headless-first,
 integration-hardened CLI while deliberately keeping the old entry points
 alive. This guide lists every breaking change, why it exists, and the exact
-code/CI edits needed. Long-term support policy lives in
-[`strategi-rilis-dan-maintenance.md`](../strategi-rilis-dan-maintenance.md).
+code/CI edits needed. Long-term support policy and release history live in
+[`CHANGELOG.md`](../CHANGELOG.md) and the repository's
+[GitHub releases](https://github.com/Reinvy/rakitin/releases).
 
 ---
 
@@ -314,5 +315,6 @@ Library callers wanting programmatic plans can drive
 | All 2.x minors | Legacy entries continued working; bug-fix level support only | Start removing menu scripting internally |
 | **3.0.0 (current)** | Legacy menu, `rakitin router` and the interactive module/router flows **removed**; CJS-only; Node `^22.13.0 \|\| >=23.5.0` | Migrate with [migration-v2-to-v3.md](./migration-v2-to-v3.md) |
 
-Concrete scheduling follows SemVer discipline and the maintenance policy in
-[`strategi-rilis-dan-maintenance.md`](../strategi-rilis-dan-maintenance.md).
+Concrete scheduling follows SemVer discipline and the release history recorded
+in [`CHANGELOG.md`](../CHANGELOG.md) and
+[GitHub releases](https://github.com/Reinvy/rakitin/releases).

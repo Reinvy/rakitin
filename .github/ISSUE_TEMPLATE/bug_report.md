@@ -7,48 +7,37 @@ assignees: ''
 
 ---
 
-## Deskripsi Bug / Bug Description
-Deskripsi singkat dan jelas tentang bug yang Anda temukan.
-A brief and clear description of what the bug is.
+## Description
+A brief, clear description of the bug.
 
-## Steps to Reproduce / Langkah-langkah Reproduksi
-Langkah-langkah untuk mereproduksi perilaku tersebut:
-Steps to reproduce the behavior:
+## Steps to Reproduce
+Include the **exact command** you ran (with all flags):
 
-1. Jalankan perintah '...' / Run command '...'
-2. Klik pada '....' / Click on '....'
-3. Gulir ke bawah ke '....' / Scroll down to '....'
-4. Lihat error / See error
+1. `rakitin ...`
+2. ...
+3. See the error/behavior
 
-## Expected Behavior / Perilaku yang Diharapkan
-Deskripsi singkat dan jelas tentang apa yang Anda harapkan terjadi.
-A brief and clear description of what you expected to happen.
+## Expected Behavior
+What you expected to happen.
 
-## Actual Behavior / Perilaku Aktual
-Deskripsi singkat dan jelas tentang apa yang sebenarnya terjadi.
-A brief and clear description of what actually happened.
+## Actual Behavior
+What actually happened.
 
-## Screenshots / Tangkapan Layar
-Jika memungkinkan, tambahkan tangkapan layar untuk membantu menjelaskan masalah Anda.
-If applicable, add screenshots to help explain your problem.
+## Command and Output
+Include the exact command and the `--json` output/envelope where relevant
+(redact secrets/paths you do not want to share):
 
-## Environment Details / Detail Lingkungan
-- OS: [e.g. Windows 10, macOS 12.0, Ubuntu 20.04]
-- Node.js version: [e.g. 16.14.0, 18.12.0]
-- rakitin version: [e.g. 1.0.0]
-
-## Additional Context / Konteks Tambahan
-Tambahkan konteks lain tentang masalah di sini.
-Add any other context about the problem here.
-
-## Logs / Log
-Jika ada, lampirkan log error yang relevan:
-If applicable, paste relevant log errors:
-
-```
-// Paste log error here
+```json
+// Paste the relevant --json output or error here
 ```
 
-## Possible Solution / Solusi yang Mungkin
-Jika Anda memiliki ide untuk memperbaiki masalah ini, jelaskan di sini.
-If you have an idea on how to fix this issue, please describe it here.
+If applicable, also include logs or screenshots.
+
+## Environment
+- OS:
+- Node.js version: `22.13+` (e.g. `22.13.0` or `23.5.0`; supported range `^22.13.0 || >=23.5.0`)
+- rakitin version: `3.x` (e.g. `3.0.0`)
+- Package manager / architecture / ORM (if relevant):
+
+## Additional Context / Possible Solution
+Anything else that helps explain or fix the issue.

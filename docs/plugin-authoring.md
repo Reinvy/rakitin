@@ -306,3 +306,8 @@ expect(plugins[0].generators).toContain("demo-summary");
 - [ ] Hooks are fast and do not throw on the happy path.
 - [ ] Loading a malformed plugin leaves the CLI working and reports through `plugin list` / `doctor`.
 - [ ] A test covers load + generator + hooks + error surfacing.
+
+Related docs: [configuration.md](./configuration.md) (`plugins` in
+`.rakitinrc.json`) · [library-api.md](./library-api.md) (plugin host
+namespace) · [cli-reference.md](./cli-reference.md) (plugin commands) ·
+[documentation index](./README.md).
