@@ -407,13 +407,18 @@ KIND_DEPENDENCIES = {
 
 `lib/installer.js` builds `{command, args}` per package manager and executes
 with `spawn(command, args, {shell: false, cwd, env, stdio})` — package specs
-are never interpolated into a shell string. Retries happen only for
-network/registry failures (`EAI_AGAIN|ETIMEDOUT|ECONNRESET|ENOTFOUND|429|5xx`);
-deterministic failures (`EACCES|ENOENT|EUSAGE|EPERM`) fail fast.
-`internals` exposes `spawn`, `execCommand`, `isPackageInstalled`,
-`installIfNeeded` as the single injectable seam for tests and for
-`init --express`. `getPackageManager(root)` detects from lock files
-(`pnpm-lock.yaml`, `yarn.lock`, `bun.lockb|bun.lock`, `package-lock.json`).
+are never interpolated into a shell string. Child stdout/stderr is always
+captured via pipes (never inherited) so retry classification sees
+network/registry failures and package-manager output cannot leak into a
+`--json` stdout envelope. Retries happen only for network/registry failures
+(`EAI_AGAIN|ETIMEDOUT|ECONNRESET|ENOTFOUND|429|5xx`); deterministic failures
+(`EACCES|ENOENT|EUSAGE|EPERM`) fail fast. `isPackageInstalled` checks
+`<root>/node_modules/<name>` only — a `package.json` declaration without
+installed files is not installed. `internals` exposes `spawn`, `execCommand`,
+`isPackageInstalled`, `installIfNeeded` as the single injectable seam for
+tests and for `init --express`. `getPackageManager(root)` detects from lock
+files (`pnpm-lock.yaml`, `yarn.lock`, `bun.lockb|bun.lock`,
+`package-lock.json`).
 
 ---
 

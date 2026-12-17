@@ -87,7 +87,7 @@ describe("installer", () => {
       expect(installer.isPackageInstalled("missing-pkg", root)).toBe(false);
     });
 
-    test("detects a package declared in <root>/package.json", () => {
+    test("does NOT treat a package.json declaration as an installed package", () => {
       const root = path.join(global.tempDir, "with-pkgjson");
       fs.mkdirSync(root, { recursive: true });
       fs.writeFileSync(
@@ -95,8 +95,11 @@ describe("installer", () => {
         JSON.stringify({ name: "t", devDependencies: { jest: "^29" } }),
         "utf8"
       );
-      expect(installer.isPackageInstalled("jest@^29", root)).toBe(true);
+      expect(installer.isPackageInstalled("jest@^29", root)).toBe(false);
       expect(installer.isPackageInstalled("supertest", root)).toBe(false);
+
+      fs.mkdirSync(path.join(root, "node_modules", "jest"), { recursive: true });
+      expect(installer.isPackageInstalled("jest@^29", root)).toBe(true);
     });
   });
 
