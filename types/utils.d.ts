@@ -1,0 +1,10 @@
+export function ensureDir(dir: string): void;
+export function writeFileIfNotExists(filePath: string, content?: string): boolean;
+export function relativePosix(root: string, target: string): string;
+export function toPascalCase(str: string): string;
+export function toCamelCase(str: string): string;
+export function toKebabCase(str: string): string;
+export function toSnakeCase(str: string): string;
+export function toTitleCase(str: string): string;
+export function toConstantCase(str: string): string;
+export function normalizeModuleName(moduleName: string): string;

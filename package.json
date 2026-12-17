@@ -26,39 +26,39 @@
       "default": "./lib/index.js"
     },
     "./config": {
-      "types": "./types/index.d.ts",
+      "types": "./types/config.d.ts",
       "default": "./lib/config/index.js"
     },
     "./naming": {
-      "types": "./types/index.d.ts",
+      "types": "./types/naming.d.ts",
       "default": "./lib/naming.js"
     },
     "./safety": {
-      "types": "./types/index.d.ts",
+      "types": "./types/safety.d.ts",
       "default": "./lib/safety.js"
     },
     "./utils": {
-      "types": "./types/index.d.ts",
+      "types": "./types/utils.d.ts",
       "default": "./lib/utils/index.js"
     },
     "./utils/logger": {
-      "types": "./types/index.d.ts",
+      "types": "./types/logger.d.ts",
       "default": "./lib/utils/logger.js"
     },
     "./ui": {
-      "types": "./types/index.d.ts",
+      "types": "./types/ui.d.ts",
       "default": "./lib/ui/index.js"
     },
     "./ui/progress": {
-      "types": "./types/index.d.ts",
+      "types": "./types/progress.d.ts",
       "default": "./lib/ui/progress.js"
     },
     "./template": {
-      "types": "./types/index.d.ts",
+      "types": "./types/template.d.ts",
       "default": "./lib/template/index.js"
     },
     "./template/engine": {
-      "types": "./types/index.d.ts",
+      "types": "./types/template-engine.d.ts",
       "default": "./lib/template/engine.js"
     }
   },

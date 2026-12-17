@@ -1,21 +1,23 @@
 /**
  * tests/regression/public-api.test.js
  *
- * Guards the published library surface: the runtime export names of every
- * `exports` subpath must equal a hardcoded expected list, and every name must
- * appear in `types/index.d.ts` (which is the `types` entry for all of them).
+ * Guards the published library surface: every `exports` subpath must map to
+ * its own declaration file, the runtime export names must equal a hardcoded
+ * expected list, and each expected symbol must appear in that subpath's own
+ * declaration file (never a global regex over one file).
  */
 
 const fs = require("fs");
 const path = require("path");
 
 const REPO_ROOT = path.resolve(__dirname, "../..");
-const TYPES_SOURCE = fs.readFileSync(path.join(REPO_ROOT, "types/index.d.ts"), "utf8");
+const packageJson = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"));
 
-/** subpath -> { file, names } where `names` is the exact runtime surface. */
+/** subpath -> { file, types, names } where `names` is the exact runtime surface. */
 const SURFACE = {
   ".": {
     file: "lib/index.js",
+    types: "types/index.d.ts",
     names: [
       "version",
       "bareSummary",
@@ -30,10 +32,12 @@ const SURFACE = {
   },
   "./config": {
     file: "lib/config/index.js",
+    types: "types/config.d.ts",
     names: ["Config", "createConfig", "DEFAULT_CONFIG", "CONFIG_FILES", "CONFIG_KEYS", "PRESETS"],
   },
   "./naming": {
     file: "lib/naming.js",
+    types: "types/naming.d.ts",
     names: [
       "toPascalCase",
       "toCamelCase",
@@ -54,6 +58,7 @@ const SURFACE = {
   },
   "./safety": {
     file: "lib/safety.js",
+    types: "types/safety.d.ts",
     names: [
       "runtime",
       "setDryRun",
@@ -84,6 +89,7 @@ const SURFACE = {
   },
   "./utils": {
     file: "lib/utils/index.js",
+    types: "types/utils.d.ts",
     names: [
       "ensureDir",
       "writeFileIfNotExists",
@@ -99,6 +105,7 @@ const SURFACE = {
   },
   "./ui": {
     file: "lib/ui/index.js",
+    types: "types/ui.d.ts",
     names: [
       "Spinner",
       "ProgressBar",
@@ -115,14 +122,17 @@ const SURFACE = {
   },
   "./template": {
     file: "lib/template/index.js",
+    types: "types/template.d.ts",
     names: ["TemplateEngine", "renderTemplate", "defaultEngine"],
   },
   "./template/engine": {
     file: "lib/template/engine.js",
+    types: "types/template-engine.d.ts",
     names: ["TemplateEngine", "renderTemplate", "defaultEngine"],
   },
   "./ui/progress": {
     file: "lib/ui/progress.js",
+    types: "types/progress.d.ts",
     names: [
       "Spinner",
       "ProgressBar",
@@ -139,19 +149,42 @@ const SURFACE = {
   },
 };
 
-const packageJson = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"));
-
-/** The logger subpath exports a Logger INSTANCE - asserted separately. */
+/** The logger subpath exports a logger INSTANCE + attached statics. */
 const LOGGER_SUBPATH = "./utils/logger";
+const LOGGER_TYPES = "types/logger.d.ts";
+const LOGGER_NAMES = ["Logger", "LOG_LEVELS", "SYMBOLS", "COLORS"];
+const LOGGER_METHODS = [
+  "debug",
+  "info",
+  "warn",
+  "error",
+  "success",
+  "child",
+  "setLevel",
+  "enableFileLogging",
+  "disableFileLogging",
+  "setColors",
+  "setTimestamp",
+];
+
+function readTypes(relativePath) {
+  return fs.readFileSync(path.join(REPO_ROOT, relativePath), "utf8");
+}
 
 describe("published export map", () => {
-  test("every declared subpath resolves to a file that exists", () => {
+  test("every declared subpath resolves to a runtime file and its own types file", () => {
+    const expectedTypes = {
+      ...Object.fromEntries(
+        Object.entries(SURFACE).map(([subpath, entry]) => [subpath, entry.types])
+      ),
+      [LOGGER_SUBPATH]: LOGGER_TYPES,
+    };
     for (const [subpath, target] of Object.entries(packageJson.exports)) {
       expect(target.default).toBeDefined();
-      expect(target.types).toBe("./types/index.d.ts");
+      expect(target.types).toBe(`./${expectedTypes[subpath]}`);
       expect(fs.existsSync(path.join(REPO_ROOT, target.default))).toBe(true);
-      if (subpath === LOGGER_SUBPATH) continue;
-      if (!SURFACE[subpath]) {
+      expect(fs.existsSync(path.join(REPO_ROOT, target.types))).toBe(true);
+      if (subpath !== LOGGER_SUBPATH && !SURFACE[subpath]) {
         throw new Error(`no surface expectation for ${subpath}`);
       }
     }
@@ -169,28 +202,44 @@ describe("published export map", () => {
 
   test("rakitin/utils/logger exposes the logger instance + statics", () => {
     const logger = require(path.join(REPO_ROOT, "lib/utils/logger.js"));
-    for (const name of ["Logger", "LOG_LEVELS", "SYMBOLS", "COLORS"]) {
+    for (const name of LOGGER_NAMES) {
       expect(Object.keys(logger)).toContain(name);
     }
-    for (const method of ["debug", "info", "warn", "error", "success", "child", "setLevel"]) {
+    for (const method of LOGGER_METHODS) {
       expect(typeof logger[method]).toBe("function");
-      expect(TYPES_SOURCE).toContain(method);
     }
   });
 
-  test("every exported name is declared in types/index.d.ts", () => {
-    const missing = [];
+  test("every runtime symbol is declared in its own subpath types file", () => {
+    for (const [subpath, entry] of Object.entries(SURFACE)) {
+      const source = readTypes(entry.types);
+      const missing = entry.names.filter(
+        (name) => !new RegExp(`\\b${name}\\b`).test(source)
+      );
+      expect({ subpath, missing }).toEqual({ subpath, missing: [] });
+    }
+    const loggerSource = readTypes(LOGGER_TYPES);
+    for (const name of [...LOGGER_NAMES, ...LOGGER_METHODS]) {
+      expect(new RegExp(`\\b${name}\\b`).test(loggerSource)).toBe(true);
+    }
+    expect(loggerSource).toContain("LoggerInstance");
+    expect(loggerSource).not.toContain("createLogger");
+  });
+
+  test("root types declares exactly the root namespace keys", () => {
+    const source = readTypes("types/index.d.ts");
+    const declared = [...source.matchAll(/^export const (\w+)\s*:/gm)].map(
+      (match) => match[1]
+    );
+    expect(declared.sort()).toEqual([...SURFACE["."].names].sort());
+  });
+
+  test("types do not redeclare removed modules", () => {
     for (const entry of Object.values(SURFACE)) {
-      for (const name of entry.names) {
-        if (!new RegExp(`\\b${name}\\b`).test(TYPES_SOURCE)) missing.push(name);
+      const source = readTypes(entry.types);
+      for (const gone of ["PathResolver", "FileValidator", "ErrorHandler"]) {
+        expect(new RegExp(`\\b${gone}\\b`).test(source)).toBe(false);
       }
-    }
-    expect(missing).toEqual([]);
-  });
-
-  test("types/index.d.ts does not redeclare removed modules", () => {
-    for (const gone of ["PathResolver", "FileValidator", "ErrorHandler"]) {
-      expect(new RegExp(`\\b${gone}\\b`).test(TYPES_SOURCE)).toBe(false);
     }
   });
 
