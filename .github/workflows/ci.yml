@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main, development ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, development ]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -95,6 +95,10 @@ jobs:
 
     - name: Install dependencies
       run: npm ci
+
+    # Exercise the standalone runner (same shared scenarios as Jest E2E).
+    - name: Run standalone real-project suite
+      run: npm run test:real-project
 
     # Guard the headless contract end-to-end without network installs.
     - name: Smoke CLI commands in a throwaway project

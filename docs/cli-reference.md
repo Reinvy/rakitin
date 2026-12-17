@@ -786,7 +786,10 @@ rakitin list [--json]
 The generator catalog, **derived from the live registries** (dependency
 manifest, middleware/config/util kind lists, module architectures +
 `--template` variants, recipes, plugin generators, and plugin commands) so it
-cannot drift from what the CLI generates. `data.catalog[]` entries are
+cannot drift from what the CLI generates. The catalog also lists the umbrella
+core commands (`init`, `config`, `add`, `recipe`, `integrate`, `plugin`, `info`,
+`doctor`, `list`) alongside their generated families, plugin generators and
+plugin commands. `data.catalog[]` entries are
 `{command, kind?, name?, describe, tier}` with tier ∈
 `basic | intermediate | advanced | plugin`.
 
