@@ -48,9 +48,16 @@ Triggers on pushed tags matching `v*`:
 1. Installs dependencies with `npm ci` on **Node 22.x**.
 2. Runs `npm run typecheck` (the `prepublishOnly` gate also runs typecheck
    during `npm publish`; no build step exists).
-3. Publishes with `npm publish --provenance` using the **`NPM_TOKEN`**
-   repository secret (`NODE_AUTH_TOKEN`). Without it, the publish step fails
-   safely. Provenance uses GitHub OIDC (`id-token: write`, `contents: write`).
+3. Publishes with `npm publish --provenance` via npm **trusted publishing
+   (OIDC)** in the **`NPM Credentials`** GitHub Actions environment. No
+   long-lived npm token is used. The job needs `id-token: write` (OIDC token
+   exchange and automatic provenance) and `contents: write` (GitHub Release).
+
+   One-time setup: configure a Trusted Publisher on npmjs.com for package
+   `rakitin` with GitHub user `Reinvy`, repository `rakitin`, workflow
+   filename `release.yml`, environment `NPM Credentials`, and **Allow npm
+   publish** enabled; create the matching `NPM Credentials` environment in
+   GitHub repository Settings → Environments.
 4. Creates a GitHub Release from the tag with auto-generated notes
    (`gh release create "$GITHUB_REF_NAME" --generate-notes ...`) using the
    workflow's GitHub token.
@@ -64,10 +71,10 @@ Triggers on GitHub Release creation (`on: release`, `types: [created]`):
    `npm publish` using `NODE_AUTH_TOKEN: secrets.npm_token`.
 
 Both workflows exist in the repository: `release.yml` is the canonical tag-push
-flow, while `npm-publish.yml` responds when a Release is created (including one
-created by `release.yml`). Ensure the relevant repository secrets (`NPM_TOKEN`
-for `release.yml`; `npm_token` for `npm-publish.yml`) are configured before
-relying on the automated paths.
+flow; `npm-publish.yml` is a legacy release-event path that requires a granular
+`npm_token` secret (npm permanently revoked classic tokens on 2025-12-09).
+A Release created by `release.yml` with the workflow's `GITHUB_TOKEN` does not
+trigger `npm-publish.yml`.
 
 ### Verify after tags publish
 
@@ -78,8 +85,9 @@ gh release view vX.Y.Z
 
 ## Manual fallback
 
-If the workflows are not configured (or their secrets are unavailable),
-publish from a clean checkout on a machine with npm auth:
+If the workflows are not configured (or their credentials are unavailable),
+publish from a clean checkout on a machine with npm auth (`npm login` session
+or a granular access token):
 
 ```bash
 npm publish                       # prepublishOnly runs npm run typecheck; no build step

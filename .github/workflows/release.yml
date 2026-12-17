@@ -12,6 +12,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    environment: NPM Credentials
     steps:
       - uses: actions/checkout@v7
 
@@ -28,10 +29,8 @@ jobs:
       - name: Typecheck (prepublish gate)
         run: npm run typecheck
 
-      - name: Publish to npm (provenance)
+      - name: Publish to npm (trusted publishing)
         run: npm publish --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Create GitHub Release
         env:

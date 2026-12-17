@@ -145,6 +145,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   async functions) were deleted or rewritten.
 - `chore(ci)`: matrix Node 22.x/24.x, a `git diff --exit-code` tree-dirty gate,
   a `jq -e .` stdout-purity step, and a dry-run zero-mutation smoke job.
+- `chore(ci)`: the `Release` workflow publishes via npm OIDC trusted publishing
+  in the `NPM Credentials` GitHub Actions environment instead of a long-lived
+  `NPM_TOKEN` secret.
 - `refactor(commands)`: `list` catalog now includes umbrella core commands
   (`init`, `config`, `add`, `recipe`, `integrate`, `plugin`, `info`, `doctor`,
   `list`) in addition to generated families and plugin entries.
