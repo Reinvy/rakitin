@@ -308,9 +308,13 @@ describe("generateValidation", () => {
     expect(result.created).toEqual(["app/shared/validators/product.validator.js"]);
     const source = read(path.join(root, "app/shared/validators/product.validator.js"));
     assertParses(source);
-    expect(source).toContain("id: Joi.string().uuid().optional()");
+    expect(source).toContain("id: Joi.string().uuid(),");
     expect(source).not.toContain("id: Joi.number()");
-    expect(source).toContain("age: Joi.number().optional()");
+    expect(source).toContain("age: Joi.number(),");
+    expect(source).toContain("const productCreateSchema = Joi.object({");
+    expect(source).toContain("const productUpdateSchema = Joi.object({");
+    expect(source).toContain("}).min(1);");
+    expect(source).toContain("const productSchema = productCreateSchema;");
     expect(source).toContain("module.exports = {");
     expect(source).toContain("schemas");
   });
@@ -353,12 +357,9 @@ describe("generateValidation", () => {
 
     const fields = extractModuleFields(root, "order");
     expect(fields).toEqual([
-      { name: "id", type: "number", required: true },
-      { name: "code", type: "uuid", required: true },
       { name: "email", type: "email", required: true },
       { name: "total", type: "number", required: true },
       { name: "active", type: "boolean", required: true },
-      { name: "createdAt", type: "date", required: true },
       { name: "payload", type: "string", required: false },
     ]);
 
@@ -366,9 +367,14 @@ describe("generateValidation", () => {
     expect(result.created).toEqual(["app/shared/validators/order.validator.js"]);
     const source = read(path.join(root, "app/shared/validators/order.validator.js"));
     assertParses(source);
-    expect(source).toContain("email: Joi.string().email().required()");
+    expect(source).toContain("email: Joi.string().email(),");
+    expect(source).toContain('email: FIELD_TYPES["email"].required(),');
+    expect(source).toContain("const orderUpdateSchema = Joi.object({");
+    expect(source).toContain("}).min(1);");
     expect(source).toContain("// Sumber field: from-module:order");
     expect(source).not.toContain("customer");
+    expect(source).not.toContain("createdAt");
+    expect(source).not.toContain("id:");
   });
 
   test("from-module reads a Mongoose schema and defaults the validator name", async () => {
