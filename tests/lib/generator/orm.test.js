@@ -188,7 +188,12 @@ describe("ORM generators", () => {
         "module.exports = Product;"
       );
       expect(read("app/shared/config/data-source.js")).toContain("new DataSource(");
-      expect(read("app/shared/config/data-source.js")).toContain("module.exports = { AppDataSource }");
+      expect(read("app/shared/config/data-source.js")).toContain(
+        "module.exports = { AppDataSource, initializeDataSource }"
+      );
+      expect(read("app/shared/config/data-source.js")).toContain(
+        "if (!AppDataSource.isInitialized)"
+      );
     });
 
     test("writes a simple-architecture entity beside the module files", async () => {
